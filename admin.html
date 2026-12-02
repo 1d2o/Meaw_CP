@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maew Cosplay - ระบบจัดการร้าน (Admin)</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E0F4FF'/%3E%3Cpath d='M14 26L10 10L24 18C26.5 17.2 29.2 16.8 32 16.8C34.8 16.8 37.5 17.2 40 18L54 10L50 26C52.5 29.5 54 33.8 54 38.5C54 49 44.2 54 32 54C19.8 54 10 49 10 38.5C10 33.8 11.5 29.5 14 26Z' fill='%23FFFFFF' stroke='%23334B5E' stroke-width='3.5' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='36' r='2.5' fill='%23334B5E'/%3E%3Ccircle cx='40' cy='36' r='2.5' fill='%23334B5E'/%3E%3Cpath d='M29 41C30.2 42.5 31.8 42.5 32 41C32.2 42.5 33.8 42.5 35 41' fill='none' stroke='%23334B5E' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="firebase-config.js"></script>
+    <script src="shared.js"></script>
+    <script>
+        tailwind.config = window.MaewShared.getTailwindConfig();
+    </script>
+    <style>
+        body {
+            background-color: #F4FAFF;
+            background-image:
+                radial-gradient(#CBE9F8 1.5px, transparent 1.5px),
+                radial-gradient(#FFE5EC 1.5px, #F4FAFF 1.5px);
+            background-size: 38px 38px;
+            background-position: 0 0, 19px 19px;
+            color: #334B5E;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        *:not(input):not(textarea) { caret-color: transparent; }
+        @media print {
+            body * { visibility: hidden !important; }
+            #invoice-print-area, #invoice-print-area * { visibility: visible !important; }
+            #invoice-print-area { position: fixed; left: 0; top: 0; width: 100%; padding: 24px; background: white; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-pastel-main selection:text-pastel-text">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         VIEW 1: ADMIN LOGIN SCREEN
+    ====================================================================== -->
+    <div id="admin-login-screen" class="flex-grow flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-3xl border-2 border-pastel-main p-6 sm:p-7 shadow-kawaii text-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-pastel-light to-pastel-main flex items-center justify-center text-pastel-deep border-2 border-white shadow-sm">
+                <i data-lucide="crown" class="w-8 h-8"></i>
+            </div>
+            <h1 class="font-kawaii font-bold text-2xl text-pastel-text mb-1">Maew Cosplay Admin</h1>
+            <p id="login-mode-subtitle" class="text-xs text-pastel-muted mb-5">ระบบจัดการหลังร้าน — กรุณาเข้าสู่ระบบ</p>
+
+            <!-- Step 1: Email + Password -->
+            <form id="login-step-1" onsubmit="submitAdminLogin(event)" class="space-y-3.5 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-pastel-text mb-1">อีเมลผู้ดูแลร้าน</label>
+                    <input type="email" id="admin-email-input" required placeholder="กรอกอีเมลผู้ดูแลร้าน..."
+                        class="w-full px-4 py-2.5 rounded-2xl bg-pastel-bg border-2 border-pastel-light focus:border-pastel-dark focus:outline-none text-sm text-pastel-text">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-pastel-text mb-1">รหัสผ่าน</label>
+                    <div class="relative">
+                        <input type="password" id="admin-password-input" placeholder="กรอกรหัสผ่าน..." required
+                            class="w-full px-4 py-2.5 pr-11 rounded-2xl bg-pastel-bg border-2 border-pastel-light focus:border-pastel-dark focus:outline-none text-sm font-bold text-pastel-text">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-pastel-muted hover:text-pastel-dark p-1">
+                            <i id="password-eye-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="login-error-msg" class="hidden text-xs font-semibold text-rose-500 bg-rose-50 py-2 px-3 rounded-xl border border-rose-200 text-center">
+                    อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
+                </p>
+
+                <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white font-bold text-sm shadow-md transition">
+                    ถัดไป / เข้าสู่ระบบ
+                </button>
+            </form>
+
+            <!-- Step 2: 2FA Authenticator App Verification -->
+            <form id="login-step-2" onsubmit="submitTotpLogin(event)" class="hidden space-y-4 text-left">
+                <div class="p-3 rounded-2xl bg-pastel-bg border border-pastel-light text-center space-y-1">
+                    <div class="w-10 h-10 mx-auto rounded-xl bg-white text-pastel-deep flex items-center justify-center border border-pastel-main">
+                        <i data-lucide="smartphone" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-xs font-bold text-pastel-text">ยืนยันตัวตน 2 ชั้น (2FA)</p>
+                    <p class="text-[11px] text-pastel-muted">กรอกรหัส 6 หลักจากแอป Google Authenticator / Authy</p>
+                </div>
+
+                <div>
+                    <input type="text" id="admin-totp-input" inputmode="numeric" maxlength="6" pattern="\d{6}" required placeholder="000000"
+                        class="w-full px-4 py-3 rounded-2xl bg-pastel-bg border-2 border-pastel-light focus:border-pastel-dark focus:outline-none text-center text-xl font-bold tracking-[0.4em] text-pastel-text">
+                </div>
+
+                <p id="totp-error-msg" class="hidden text-xs font-semibold text-rose-500 bg-rose-50 py-2 px-3 rounded-xl border border-rose-200 text-center">
+                    รหัส 2FA ไม่ถูกต้อง หรือหมดอายุแล้ว
+                </p>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="backToLoginStep1()" class="w-1/3 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+                        ย้อนกลับ
+                    </button>
+                    <button type="submit" id="totp-submit-btn" class="w-2/3 py-3 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white font-bold text-sm shadow-md transition">
+                        ยืนยันรหัส
+                    </button>
+                </div>
+            </form>
+
+            <!-- Step 3: Forced MFA (TOTP) Enrollment on first login -->
+            <form id="login-step-3" onsubmit="submitMfaEnroll(event)" class="hidden space-y-4 text-left">
+                <div class="p-3 rounded-2xl bg-pastel-bg border border-pastel-light text-center space-y-1">
+                    <div class="w-10 h-10 mx-auto rounded-xl bg-white text-pastel-deep flex items-center justify-center border border-pastel-main">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-xs font-bold text-pastel-text">ตั้งค่า 2FA ครั้งแรก (บังคับ)</p>
+                    <p class="text-[11px] text-pastel-muted">สแกน QR ด้วย Google Authenticator / Authy แล้วกรอกรหัส 6 หลักเพื่อยืนยัน</p>
+                </div>
+
+                <div class="flex justify-center">
+                    <img id="mfa-qr-img" src="" alt="MFA QR Code" class="w-40 h-40 rounded-2xl border border-pastel-light bg-white p-1.5">
+                </div>
+                <div class="text-center">
+                    <p class="text-[10px] text-pastel-muted mb-1">หรือกรอก Secret Key ด้วยตนเอง:</p>
+                    <code id="mfa-secret-text" class="px-2.5 py-1 rounded-lg bg-pastel-bg border border-pastel-light font-mono text-[11px] font-bold select-all break-all"></code>
+                </div>
+
+                <div>
+                    <input type="text" id="mfa-enroll-input" inputmode="numeric" maxlength="6" pattern="\d{6}" required placeholder="000000"
+                        class="w-full px-4 py-3 rounded-2xl bg-pastel-bg border-2 border-pastel-light focus:border-pastel-dark focus:outline-none text-center text-xl font-bold tracking-[0.4em] text-pastel-text">
+                </div>
+
+                <p id="mfa-enroll-error" class="hidden text-xs font-semibold text-rose-500 bg-rose-50 py-2 px-3 rounded-xl border border-rose-200 text-center">
+                    ไม่สามารถยืนยันรหัสได้ กรุณาลองใหม่
+                </p>
+
+                <button type="submit" id="mfa-enroll-btn" class="w-full py-3 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white font-bold text-sm shadow-md transition">
+                    ยืนยันและเปิดใช้งาน 2FA
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-pastel-light text-center">
+                <a href="index.html" class="inline-flex items-center gap-1.5 text-xs font-semibold text-pastel-deep hover:underline">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> กลับไปหน้าร้านค้า (Storefront)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 2: ADMIN WORKSPACE (Left Sidebar + Right Content, Kawaii Pastel)
+    ====================================================================== -->
+    <div id="admin-workspace" class="hidden min-h-screen flex-col lg:flex-row">
+        <!-- Left Sidebar (Desktop) -->
+        <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white/95 backdrop-blur-md border-r-2 border-pastel-light shadow-sm z-30">
+            <div class="px-5 py-4 flex items-center gap-3 border-b-2 border-pastel-light">
+                <span class="w-10 h-10 rounded-2xl bg-pastel-dark text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i data-lucide="cat" class="w-5 h-5"></i>
+                </span>
+                <div class="min-w-0">
+                    <h1 class="font-kawaii font-bold text-base text-pastel-text truncate">Maew Cosplay</h1>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pink-100 text-pink-600 text-[10px] font-bold">
+                        <i data-lucide="shield-check" class="w-3 h-3"></i> Admin Console
+                    </span>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-3.5 space-y-1.5">
+                <button onclick="switchAdminTab('products')" id="tab-btn-products" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-pastel-dark text-white shadow-sm transition">
+                    <i data-lucide="shirt" class="w-4 h-4 shrink-0"></i>
+                    <span>จัดการรายการชุด/สินค้า</span>
+                </button>
+                <button onclick="switchAdminTab('bookings')" id="tab-btn-bookings" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-pastel-muted hover:bg-pastel-bg hover:text-pastel-text transition">
+                    <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0"></i>
+                    <span>คิวเช่า &amp; การจอง</span>
+                </button>
+                <button onclick="switchAdminTab('customers')" id="tab-btn-customers" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-pastel-muted hover:bg-pastel-bg hover:text-pastel-text transition">
+                    <i data-lucide="users" class="w-4 h-4 shrink-0 text-violet-500"></i>
+                    <span>ลูกค้า &amp; แบล็กลิสต์</span>
+                </button>
+                <button onclick="switchAdminTab('revenue')" id="tab-btn-revenue" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-pastel-muted hover:bg-pastel-bg hover:text-pastel-text transition">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0 text-pink-500"></i>
+                    <span>สรุปรายได้ &amp; สถิติ</span>
+                </button>
+                <button onclick="switchAdminTab('sheets')" id="tab-btn-sheets" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-pastel-muted hover:bg-pastel-bg hover:text-pastel-text transition">
+                    <i data-lucide="sheet" class="w-4 h-4 shrink-0 text-emerald-600"></i>
+                    <span>เชื่อมต่อ Google Sheets</span>
+                </button>
+                <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-pastel-muted hover:bg-pastel-bg hover:text-pastel-text transition">
+                    <i data-lucide="store" class="w-4 h-4 shrink-0"></i>
+                    <span>ตั้งค่าร้าน &amp; กติกา</span>
+                </button>
+            </nav>
+
+            <div class="p-3.5 border-t-2 border-pastel-light space-y-2">
+                <a href="index.html" target="_blank" rel="noopener noreferrer" class="w-full px-3 py-2.5 rounded-2xl bg-pastel-light hover:bg-pastel-main/70 text-pastel-deep text-xs font-bold border border-pastel-main transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="store" class="w-3.5 h-3.5"></i> ดูหน้าร้าน
+                </a>
+                <button onclick="logoutAdmin()" class="w-full px-3 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-500 border border-rose-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i> ออกจากระบบ
+                </button>
+            </div>
+        </aside>
+
+        <!-- Right Main Area -->
+        <div class="flex-1 lg:pl-64 flex flex-col min-h-screen">
+            <!-- Top Bar -->
+            <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b-2 border-pastel-light shadow-sm">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="lg:hidden w-9 h-9 rounded-xl bg-pastel-dark text-white flex items-center justify-center shadow-sm shrink-0">
+                            <i data-lucide="cat" class="w-4 h-4"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <h2 id="admin-page-heading" class="font-kawaii font-bold text-base sm:text-lg text-pastel-text truncate">จัดการรายการชุด/สินค้า</h2>
+                            <p id="admin-sync-label" class="text-[11px] text-pastel-muted truncate">กำลังเชื่อมต่อฐานข้อมูล...</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span id="gsheet-status-pill" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-pastel-bg text-pastel-muted border border-pastel-light">
+                            Google Sheets: ยังไม่เชื่อมต่อ
+                        </span>
+                        <a href="index.html" target="_blank" rel="noopener noreferrer" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-pastel-light text-pastel-deep text-xs font-semibold border border-pastel-main">
+                            หน้าร้าน
+                        </a>
+                        <button onclick="logoutAdmin()" class="lg:hidden px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-500 border border-rose-200 text-xs font-semibold">
+                            ออก
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Horizontal Nav -->
+                <div class="lg:hidden px-3 pb-2.5 flex gap-1.5 overflow-x-auto no-scrollbar">
+                    <button onclick="switchAdminTab('products')" id="mob-btn-products" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-pastel-dark text-white">คลังชุด</button>
+                    <button onclick="switchAdminTab('bookings')" id="mob-btn-bookings" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pastel-bg text-pastel-muted">คิวเช่า</button>
+                    <button onclick="switchAdminTab('customers')" id="mob-btn-customers" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pastel-bg text-pastel-muted">ลูกค้า</button>
+                    <button onclick="switchAdminTab('revenue')" id="mob-btn-revenue" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pastel-bg text-pastel-muted">รายได้</button>
+                    <button onclick="switchAdminTab('sheets')" id="mob-btn-sheets" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pastel-bg text-pastel-muted">Sheets</button>
+                    <button onclick="switchAdminTab('settings')" id="mob-btn-settings" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pastel-bg text-pastel-muted">ตั้งค่า</button>
+                </div>
+            </header>
+
+            <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+                <!-- Local Mode Warning -->
+                <div id="local-mode-warning" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                    <div>
+                        <strong>โหมดทดสอบบนเครื่อง (LocalStorage):</strong> ข้อมูลจะถูกบันทึกเฉพาะในเบราว์เซอร์นี้เท่านั้น หากต้องการเปิดใช้งานจริงให้ลูกค้าเห็นจากมือถือทุกเครื่อง กรุณาใส่ค่า Firebase ในไฟล์ <code>firebase-config.js</code>
+                    </div>
+                </div>
+
+                <!-- Summary Stats -->
+                <section class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl p-4 border-2 border-pastel-light shadow-card">
+                        <p class="text-xs text-pastel-muted font-medium">รายการทั้งหมด</p>
+                        <p id="stat-total" class="text-2xl font-kawaii font-bold text-pastel-text mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border-2 border-emerald-100 shadow-card">
+                        <p class="text-xs text-emerald-600 font-medium">พร้อมเช่า</p>
+                        <p id="stat-available" class="text-2xl font-kawaii font-bold text-emerald-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border-2 border-rose-100 shadow-card">
+                        <p class="text-xs text-rose-500 font-medium">ติดเช่า</p>
+                        <p id="stat-rented" class="text-2xl font-kawaii font-bold text-rose-500 mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border-2 border-amber-100 shadow-card">
+                        <p class="text-xs text-amber-600 font-medium">กำลังซักรีด</p>
+                        <p id="stat-laundry" class="text-2xl font-kawaii font-bold text-amber-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 border-2 border-sky-100 shadow-card col-span-2 sm:col-span-1">
+                        <p class="text-xs text-sky-600 font-medium">คิวจอง/กำลังเช่า</p>
+                        <p id="stat-bookings" class="text-2xl font-kawaii font-bold text-sky-600 mt-1">0</p>
+                    </div>
+                </section>
+
+                <!-- Main Panel Card -->
+                <section class="bg-white rounded-3xl border-2 border-pastel-main shadow-card overflow-hidden">
+                    <div class="p-4 sm:p-6">
+                    <!-- TAB 1: PRODUCTS -->
+                    <div id="admin-panel-products" class="space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div class="flex flex-wrap items-center gap-2 flex-grow">
+                                <div class="relative flex-grow sm:max-w-xs">
+                                    <input type="text" id="admin-search-input" oninput="renderAdminProductList()" placeholder="ค้นหาชื่อชุด, ไซส์..."
+                                        class="w-full pl-9 pr-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs sm:text-sm focus:outline-none focus:border-pastel-dark">
+                                    <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-pastel-dark"></i>
+                                </div>
+                                <select id="admin-filter-category" onchange="renderAdminProductList()" class="px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs font-semibold text-pastel-text focus:outline-none">
+                                    <option value="ทั้งหมด">ทุกหมวดหมู่</option>
+                                    <option value="ชุดพร้อมคอส">ชุดพร้อมคอส</option>
+                                    <option value="แยกวิก">แยกวิก</option>
+                                    <option value="แยกชุด">แยกชุด</option>
+                                    <option value="แยกพร็อพ">แยกพร็อพ</option>
+                                    <option value="พร็อพเสริม">พร็อพเสริม</option>
+                                </select>
+                                <select id="admin-filter-status" onchange="renderAdminProductList()" class="px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs font-semibold text-pastel-text focus:outline-none">
+                                    <option value="ทั้งหมด">ทุกสถานะ</option>
+                                    <option value="พร้อมเช่า">พร้อมเช่า</option>
+                                    <option value="ติดเช่า">ติดเช่า</option>
+                                    <option value="กำลังซักรีด">กำลังซักรีด</option>
+                                </select>
+                            </div>
+
+                            <button onclick="openProductFormModal()" class="px-4 py-2.5 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+                                <i data-lucide="plus" class="w-4 h-4"></i> เพิ่มชุด / สินค้าใหม่
+                            </button>
+                        </div>
+
+                        <div id="admin-product-list" class="divide-y divide-pastel-light border border-pastel-light rounded-2xl overflow-hidden"></div>
+                    </div>
+
+                    <!-- TAB 2: BOOKINGS & REQUESTS -->
+                    <div id="admin-panel-bookings" class="hidden space-y-4">
+                        <div id="admin-booking-requests-box" class="hidden p-4 rounded-2xl bg-sky-50/80 border-2 border-sky-200 space-y-3">
+                            <h4 class="font-kawaii font-bold text-sm text-sky-900 flex items-center gap-2">
+                                <i data-lucide="bell-ring" class="w-4 h-4 text-sky-600"></i>
+                                คำขอจอง &amp; แนบสลิปรออนุมัติ (<span id="pending-req-count">0</span>)
+                            </h4>
+                            <div id="admin-booking-requests-list" class="space-y-2.5"></div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-kawaii font-bold text-base text-pastel-text">รายการคิวเช่า &amp; การจองชุด</h3>
+                                <p class="text-xs text-pastel-muted">ระบบจะไฮไลต์สีแดงให้อัตโนมัติเมื่อเลยกำหนดวันคืนชุด</p>
+                            </div>
+                            <button onclick="openBookingFormModal()" class="px-4 py-2.5 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+                                <i data-lucide="calendar-plus" class="w-4 h-4"></i> เพิ่มคิวจองใหม่
+                            </button>
+                        </div>
+                        <div id="admin-booking-list" class="divide-y divide-pastel-light border border-pastel-light rounded-2xl overflow-hidden"></div>
+                    </div>
+
+                    <!-- TAB 2.2: CUSTOMERS & BLACKLIST -->
+                    <div id="admin-panel-customers" class="hidden space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-kawaii font-bold text-base text-pastel-text">ทะเบียนลูกค้า &amp; แบล็กลิสต์</h3>
+                                <p class="text-xs text-pastel-muted">บันทึกประวัติการเช่าและแจ้งเตือนอัตโนมัติหากมีชื่อในแบล็กลิสต์</p>
+                            </div>
+                            <button onclick="openCustomerFormModal()" class="px-4 py-2.5 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i> เพิ่มข้อมูลลูกค้า
+                            </button>
+                        </div>
+                        <div id="admin-customer-list" class="divide-y divide-pastel-light border border-pastel-light rounded-2xl overflow-hidden"></div>
+                    </div>
+
+                    <!-- TAB 2.5: REVENUE, EXPENSES & ROI -->
+                    <div id="admin-panel-revenue" class="hidden space-y-5">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                            <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200">
+                                <p class="text-xs text-emerald-700 font-semibold">รายได้ค่าเช่ารวม</p>
+                                <p id="rev-total" class="text-xl sm:text-2xl font-kawaii font-bold text-emerald-700 mt-1">0 บาท</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-gradient-to-br from-rose-50 to-white border border-rose-200">
+                                <p class="text-xs text-rose-700 font-semibold">รายจ่ายรวม</p>
+                                <p id="rev-expenses" class="text-xl sm:text-2xl font-kawaii font-bold text-rose-700 mt-1">0 บาท</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-gradient-to-br from-sky-50 to-white border border-sky-200">
+                                <p class="text-xs text-sky-700 font-semibold">กำไรสุทธิ (Net Profit)</p>
+                                <p id="rev-net" class="text-xl sm:text-2xl font-kawaii font-bold text-sky-700 mt-1">0 บาท</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-gradient-to-br from-pink-50 to-white border border-pink-200">
+                                <p class="text-xs text-pink-700 font-semibold">มัดจำที่ถืออยู่</p>
+                                <p id="rev-deposits" class="text-xl sm:text-2xl font-kawaii font-bold text-pink-700 mt-1">0 บาท</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="p-4 sm:p-5 rounded-2xl bg-pastel-bg/70 border border-pastel-light space-y-3">
+                                <h4 class="font-kawaii font-bold text-sm text-pastel-text flex items-center gap-2">
+                                    <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i> Top 5 ชุดยอดนิยม &amp; ความคุ้มทุน (ROI)
+                                </h4>
+                                <div id="rev-top-products" class="space-y-2.5"></div>
+                            </div>
+
+                            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-pastel-light space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-kawaii font-bold text-sm text-pastel-text flex items-center gap-2">
+                                        <i data-lucide="wallet" class="w-4 h-4 text-rose-500"></i> บันทึกรายจ่ายร้าน
+                                    </h4>
+                                </div>
+                                <form onsubmit="saveExpense(event)" class="grid grid-cols-12 gap-2">
+                                    <input type="text" id="exp-title" required placeholder="รายการ (เช่น ซักรีด/ซื้อวิก)" class="col-span-5 px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs focus:outline-none">
+                                    <input type="number" id="exp-amount" required min="1" placeholder="บาท" class="col-span-3 px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs focus:outline-none">
+                                    <input type="date" id="exp-date" required class="col-span-4 px-2 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs focus:outline-none">
+                                    <button type="submit" class="col-span-12 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition">
+                                        + เพิ่มรายจ่าย
+                                    </button>
+                                </form>
+                                <div id="admin-expense-list" class="divide-y divide-pastel-light max-h-48 overflow-y-auto text-xs"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: GOOGLE SHEETS LIVE SYNC & EXPORT -->
+                    <div id="admin-panel-sheets" class="hidden space-y-5">
+                        <!-- Live Google Sheets Webhook -->
+                        <div class="p-4 sm:p-5 rounded-2xl bg-pastel-bg/80 border-2 border-pastel-light space-y-4">
+                            <div>
+                                <h4 class="font-kawaii font-bold text-sm sm:text-base text-pastel-text flex items-center gap-2">
+                                    <i data-lucide="sheet" class="w-5 h-5 text-emerald-600"></i>
+                                    เชื่อมต่อ Google Sheets แบบเรียลไทม์ (Live Sync)
+                                </h4>
+                                <p class="text-xs text-pastel-muted mt-0.5">
+                                    ส่งข้อมูลรายการชุดและคิวจองขึ้น Google Sheet ของร้านได้โดยตรง หรือดึงข้อมูลจาก Sheet กลับมาอัปเดตบนเว็บ
+                                </p>
+                            </div>
+
+                            <form onsubmit="saveGoogleSheetConfig(event)" class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-pastel-text mb-1">Google Apps Script Web App URL</label>
+                                    <div class="flex flex-col sm:flex-row gap-2">
+                                        <input type="url" id="setting-gsheet-url" placeholder="https://script.google.com/macros/s/.../exec"
+                                            class="flex-grow px-3.5 py-2 rounded-xl bg-white border border-pastel-main text-xs sm:text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                                        <button type="submit" class="px-4 py-2 rounded-xl bg-pastel-dark hover:bg-pastel-deep text-white text-xs font-bold transition shrink-0">
+                                            บันทึกการเชื่อมต่อ
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-pastel-text cursor-pointer select-none">
+                                    <input type="checkbox" id="setting-gsheet-autosync" onchange="toggleAutoSync(this.checked)" class="accent-emerald-600 rounded">
+                                    <span>ซิงค์ขึ้น Google Sheet อัตโนมัติทุกครั้งที่มีการเพิ่ม / แก้ไข / ลบข้อมูล</span>
+                                </label>
+                            </form>
+
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="syncPushToGoogleSheet(false)" id="btn-gsheet-push" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                    <i data-lucide="upload-cloud" class="w-4 h-4"></i> ซิงค์ขึ้น Google Sheet ทันที (Push)
+                                </button>
+                                <button type="button" onclick="syncPullFromGoogleSheet()" id="btn-gsheet-pull" class="px-4 py-2.5 rounded-xl bg-white hover:bg-pastel-light text-pastel-deep border border-pastel-main text-xs font-bold transition flex items-center gap-1.5">
+                                    <i data-lucide="download-cloud" class="w-4 h-4"></i> ดึงข้อมูลจาก Google Sheet (Pull)
+                                </button>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-white border border-pastel-light text-[11px] text-pastel-muted space-y-1">
+                                <p class="font-bold text-pastel-text">วิธีตั้งค่า Google Sheet (ทำครั้งเดียว 1 นาที):</p>
+                                <p>1. เปิด Google Sheet ของคุณ → เมนู <strong>ส่วนขยาย (Extensions) → Apps Script</strong></p>
+                                <p>2. นำโค้ดจากไฟล์ <code>google-apps-script.gs</code> ไปวางทับโค้ดเดิม แล้วกด Save</p>
+                                <p>3. กด <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>)</p>
+                                <p>4. นำ URL ที่ได้มาวางในช่องด้านบน แล้วกดบันทึก</p>
+                            </div>
+                        </div>
+
+                        <!-- CSV & JSON Backup -->
+                        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="font-kawaii font-bold text-sm text-emerald-900 flex items-center gap-1.5">
+                                    <i data-lucide="table" class="w-4 h-4 text-emerald-600"></i> ส่งออกไฟล์ .CSV / สำรองข้อมูล .JSON
+                                </h4>
+                                <p class="text-xs text-emerald-800 mt-0.5">ดาวน์โหลด .CSV หรือสำรองข้อมูลทั้งระบบเป็น .JSON</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 shrink-0">
+                                <button onclick="copyTableForGoogleSheets()" class="px-3 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอกตาราง
+                                </button>
+                                <button onclick="exportToGoogleSheetCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                    <i data-lucide="download" class="w-3.5 h-3.5"></i> .CSV
+                                </button>
+                                <button onclick="exportJsonBackup()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                    <i data-lucide="file-down" class="w-3.5 h-3.5"></i> สำรอง .JSON
+                                </button>
+                                <label class="cursor-pointer px-3 py-2 rounded-xl bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 text-xs font-bold transition flex items-center gap-1.5">
+                                    <i data-lucide="file-up" class="w-3.5 h-3.5"></i> นำเข้า .JSON
+                                    <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto border border-pastel-light rounded-2xl">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-pastel-light/80 text-pastel-text border-b border-pastel-light">
+                                        <th class="p-2.5 font-bold">รหัสสินค้า</th>
+                                        <th class="p-2.5 font-bold">ชื่อชุด / สินค้า</th>
+                                        <th class="p-2.5 font-bold">หมวดหมู่</th>
+                                        <th class="p-2.5 font-bold">ไซส์</th>
+                                        <th class="p-2.5 font-bold">ราคาเช่า</th>
+                                        <th class="p-2.5 font-bold">มัดจำ</th>
+                                        <th class="p-2.5 font-bold">สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sheet-preview-tbody" class="divide-y divide-pastel-light bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: STORE SETTINGS -->
+                    <div id="admin-panel-settings" class="hidden max-w-2xl mx-auto">
+                        <form onsubmit="saveStoreSettings(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-pastel-text mb-1.5">ชื่อร้าน (Store Name)</label>
+                                    <input type="text" id="setting-store-name" required
+                                        class="w-full px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-pastel-text mb-1.5">คำโปรยใต้ชื่อร้าน</label>
+                                    <input type="text" id="setting-store-tagline"
+                                        class="w-full px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-pastel-text mb-1.5">ข้อความต้อนรับหน้าเว็บ</label>
+                                <input type="text" id="setting-welcome-title"
+                                    class="w-full px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-pastel-text mb-1.5">
+                                        <i class="fa-brands fa-tiktok mr-1"></i> ชื่อบัญชี TikTok
+                                    </label>
+                                    <input type="text" id="setting-tiktok" required
+                                        class="w-full px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-pastel-text mb-1.5">ลิงก์โปรไฟล์ TikTok (URL)</label>
+                                    <input type="url" id="setting-tiktok-url"
+                                        class="w-full px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-pastel-text mb-1.5">
+                                    <i class="fa-brands fa-line text-emerald-500 mr-1"></i> ไอดี LINE (LINE ID)
+                                </label>
+                                <input type="text" id="setting-line" required
+                                    class="w-full px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-pastel-text mb-1.5">เลขพร้อมเพย์รับมัดจำ (PromptPay ID)</label>
+                                    <input type="text" id="setting-promptpay" placeholder="เบอร์โทร 10 หลัก หรือเลขบัตร 13 หลัก"
+                                        class="w-full px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-pastel-text mb-1.5">LINE Webhook URL (ถ้ามี Proxy แจ้งเตือน)</label>
+                                    <input type="url" id="setting-line-webhook" placeholder="https://..."
+                                        class="w-full px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-pastel-text mb-1.5">กติกา &amp; ขั้นตอนการเช่า (แสดงที่ปุ่มหน้าร้าน)</label>
+                                <textarea id="setting-rental-rules" rows="4"
+                                    class="w-full px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark"></textarea>
+                            </div>
+
+                            <div id="local-passcode-box" class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+                                <p class="text-xs font-bold text-amber-900">บัญชีผู้ดูแลระบบ (สำหรับโหมดเครื่อง)</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-amber-900 mb-1">อีเมลแอดมิน</label>
+                                        <input type="email" id="setting-admin-email" placeholder="กรอกอีเมลแอดมิน..."
+                                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-sm text-pastel-text focus:outline-none focus:border-amber-400">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-amber-900 mb-1">รหัสผ่านเดิม (ใส่เมื่อต้องการเปลี่ยนรหัส)</label>
+                                        <input type="password" id="setting-old-passcode" placeholder="กรอกรหัสผ่านเดิม..."
+                                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-sm text-pastel-text focus:outline-none focus:border-amber-400">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-amber-900 mb-1">รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)</label>
+                                        <input type="password" id="setting-new-passcode" placeholder="รหัสผ่านใหม่..."
+                                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-sm text-pastel-text focus:outline-none focus:border-amber-400">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2FA Authenticator App Setup -->
+                            <div class="p-4 sm:p-5 rounded-2xl bg-pastel-bg border-2 border-pastel-light space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h4 class="font-kawaii font-bold text-sm text-pastel-text flex items-center gap-1.5">
+                                            <i data-lucide="smartphone" class="w-4 h-4 text-pastel-deep"></i>
+                                            ยืนยันตัวตน 2 ชั้น (Authenticator App)
+                                        </h4>
+                                        <p class="text-[11px] text-pastel-muted mt-0.5">ใช้คู่กับ Google Authenticator, Authy หรือ Microsoft Authenticator</p>
+                                    </div>
+                                    <span id="totp-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                                        ยังไม่เปิดใช้งาน
+                                    </span>
+                                </div>
+
+                                <div id="totp-disabled-actions">
+                                    <button type="button" onclick="startTotpSetup()" class="px-4 py-2 rounded-xl bg-pastel-dark hover:bg-pastel-deep text-white text-xs font-bold transition flex items-center gap-1.5">
+                                        <i data-lucide="qr-code" class="w-4 h-4"></i> ตั้งค่า &amp; เปิดใช้งาน 2FA
+                                    </button>
+                                </div>
+
+                                <div id="totp-setup-box" class="hidden p-4 rounded-xl bg-white border border-pastel-main space-y-3">
+                                    <div class="flex flex-col sm:flex-row items-center gap-4">
+                                        <img id="totp-qr-img" src="" alt="2FA QR Code" class="w-36 h-36 rounded-xl border border-pastel-light bg-white p-1 shrink-0">
+                                        <div class="space-y-2 text-xs text-pastel-text">
+                                            <p class="font-bold">1. สแกน QR Code ด้วยแอปยืนยันตัวตน</p>
+                                            <p class="text-[11px] text-pastel-muted">หรือคัดลอกคีย์นี้ไปกรอกในแอป:</p>
+                                            <div class="flex items-center gap-1.5">
+                                                <code id="totp-secret-text" class="px-2.5 py-1 rounded-lg bg-pastel-bg border border-pastel-light font-mono text-xs font-bold select-all"></code>
+                                                <button type="button" onclick="copyTotpSecret()" class="p-1.5 rounded-lg bg-pastel-light text-pastel-deep hover:bg-pastel-main transition" title="คัดลอกคีย์">
+                                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                            </div>
+                                            <p class="font-bold pt-1">2. กรอกรหัส 6 หลักที่ขึ้นในแอปเพื่อยืนยัน:</p>
+                                            <div class="flex items-center gap-2">
+                                                <input type="text" id="totp-verify-input" inputmode="numeric" maxlength="6" placeholder="000000"
+                                                    class="w-32 px-3 py-1.5 rounded-xl bg-pastel-bg border border-pastel-main text-center font-bold tracking-widest text-sm focus:outline-none">
+                                                <button type="button" onclick="confirmTotpSetup()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                                                    ยืนยันเปิดใช้
+                                                </button>
+                                                <button type="button" onclick="cancelTotpSetup()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-semibold text-xs">
+                                                    ยกเลิก
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="totp-enabled-actions" class="hidden">
+                                    <p class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5">
+                                        เปิดใช้งาน 2FA แล้ว (เพื่อความปลอดภัย ไม่สามารถปิดใช้งานจากหน้าเว็บได้)
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="pt-2">
+                                <button type="submit" id="save-settings-btn" class="w-full py-3 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                                    <i data-lucide="save" class="w-4 h-4"></i> บันทึกการตั้งค่าเว็บไซต์ถาวร
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT PRODUCT -->
+    <div id="product-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full max-w-lg bg-white rounded-3xl border-2 border-pastel-main shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-3.5 bg-pastel-light/75 border-b border-pastel-light flex items-center justify-between">
+                <h3 id="product-form-title" class="font-kawaii font-bold text-lg text-pastel-text">เพิ่มสินค้าใหม่</h3>
+                <button onclick="closeModal('product-form-modal')" class="w-8 h-8 rounded-full bg-white hover:bg-rose-50 text-pastel-text hover:text-rose-500 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="product-form" onsubmit="saveProduct(event)" class="p-5 overflow-y-auto space-y-4">
+                <input type="hidden" id="prod-id">
+
+                <div>
+                    <label class="block text-xs font-bold text-pastel-text mb-1">ชื่อชุด / ชื่อตัวละคร / สินค้า *</label>
+                    <input type="text" id="prod-name" required placeholder="เช่น ชุดเมดฟ้าพาสเทล (Pastel Sky Maid) พร้อมวิก"
+                        class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">หมวดหมู่ *</label>
+                        <select id="prod-category" required
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                            <option value="ชุดพร้อมคอส">ชุดพร้อมคอส</option>
+                            <option value="แยกวิก">แยกวิก</option>
+                            <option value="แยกชุด">แยกชุด</option>
+                            <option value="แยกพร็อพ">แยกพร็อพ</option>
+                            <option value="พร็อพเสริม">พร็อพเสริม</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">ไซส์ / ขนาด</label>
+                        <input type="text" id="prod-size" placeholder="เช่น ไซส์ M / ฟรีไซส์"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">ราคาเช่า *</label>
+                        <input type="text" id="prod-price" required placeholder="350 บาท / 3 วัน"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">ค่ามัดจำ</label>
+                        <input type="text" id="prod-deposit" placeholder="เช่น 300 บาท"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">สถานะชุด</label>
+                        <select id="prod-status"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                            <option value="พร้อมเช่า">พร้อมเช่า</option>
+                            <option value="ติดเช่า">ติดเช่า</option>
+                            <option value="กำลังซักรีด">กำลังซักรีด</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-pastel-bg border border-pastel-light space-y-2.5">
+                    <label class="block text-xs font-bold text-pastel-text">รูปภาพหลัก &amp; รูปเพิ่มเติม</label>
+                    <div class="flex items-center gap-3">
+                        <img id="prod-image-preview" src="https://placehold.co/300x400/E0F4FF/334B5E?text=Preview" alt="ตัวอย่างรูป"
+                            class="w-16 h-20 rounded-xl object-cover border border-pastel-main bg-white shrink-0">
+                        <div class="flex-grow space-y-2">
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-pastel-light text-pastel-deep border border-pastel-main text-xs font-semibold transition">
+                                <i class="fa-solid fa-image"></i> เลือกรูปจากเครื่อง (เพิ่มเข้าแกลเลอรี)
+                                <input type="file" id="prod-image-file" accept="image/*" onchange="handleImageFileUpload(event)" class="hidden">
+                            </label>
+                            <input type="text" id="prod-image-url" oninput="updateImagePreviewFromUrl()" placeholder="ลิงก์รูปภาพหลัก (URL)..."
+                                class="w-full px-3 py-1.5 rounded-xl bg-white border border-pastel-light text-xs text-pastel-text focus:outline-none focus:border-pastel-dark">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-pastel-muted mb-1">รูปภาพเพิ่มเติม (ใส่ลิงก์บรรทัดละ 1 รูป)</label>
+                        <textarea id="prod-extra-images" rows="2" oninput="renderAdminGalleryManager()" placeholder="https://.../img2.jpg&#10;https://.../img3.jpg"
+                            class="w-full px-3 py-1.5 rounded-xl bg-white border border-pastel-light text-xs text-pastel-text focus:outline-none focus:border-pastel-dark"></textarea>
+                    </div>
+                    <div id="admin-prod-gallery-thumbs" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-pastel-text mb-1">รายละเอียดชุด *</label>
+                    <textarea id="prod-description" rows="3" required placeholder="ระบุสัดส่วน และอุปกรณ์ที่ได้รับ..."
+                        class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">ราคาทุนซื้อชุด (บาท — สำหรับคำนวณ ROI)</label>
+                        <input type="number" min="0" id="prod-cost-price" placeholder="เช่น 1200"
+                            class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none focus:border-pastel-dark">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">แพ็คเกจราคาเสริม (บรรทัดละ: ชื่อ | ราคา | มัดจำ)</label>
+                        <textarea id="prod-variants" rows="2" placeholder="เฉพาะชุด | 250 บาท | 200 บาท&#10;ชุด+วิก | 350 บาท | 300 บาท"
+                            class="w-full px-3 py-1.5 rounded-2xl bg-pastel-bg border border-pastel-main text-xs text-pastel-text focus:outline-none focus:border-pastel-dark"></textarea>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-pastel-text mb-1">เช็กลิสต์อุปกรณ์สำหรับแพ็คส่ง/ตรวจคืน (บรรทัดละ 1 ชิ้น)</label>
+                    <textarea id="prod-checklist" rows="3" placeholder="ชุดเดรส x1&#10;ผ้ากันเปื้อน x1&#10;วิกผม x1&#10;ที่คาดผม x1"
+                        class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-xs text-pastel-text focus:outline-none focus:border-pastel-dark"></textarea>
+                </div>
+
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" onclick="closeModal('product-form-modal')" class="w-1/3 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm transition">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" id="save-product-submit-btn" class="w-2/3 py-3 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check"></i> บันทึกข้อมูลถาวร
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT BOOKING -->
+    <div id="booking-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full max-w-lg bg-white rounded-3xl border-2 border-pastel-main shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-3.5 bg-pastel-light/75 border-b border-pastel-light flex items-center justify-between">
+                <h3 id="booking-form-title" class="font-kawaii font-bold text-lg text-pastel-text">บันทึกคิวจอง / เช่าชุด</h3>
+                <button onclick="closeModal('booking-form-modal')" class="w-8 h-8 rounded-full bg-white hover:bg-rose-50 text-pastel-text hover:text-rose-500 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="booking-form" onsubmit="saveBooking(event)" class="p-5 overflow-y-auto space-y-3.5">
+                <input type="hidden" id="book-id">
+                <div>
+                    <label class="block text-xs font-bold text-pastel-text mb-1">เลือกชุดที่เช่า *</label>
+                    <select id="book-product-id" onchange="autoFillBookingPrices()" required class="w-full px-3.5 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none"></select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">ชื่อผู้เช่า *</label>
+                        <input type="text" id="book-customer" required class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">LINE / เบอร์โทร *</label>
+                        <input type="text" id="book-contact" required class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">วันรับชุด *</label>
+                        <input type="date" id="book-start" required class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">วันคืนชุด *</label>
+                        <input type="date" id="book-end" required class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-pastel-text mb-1">ค่าเช่า (บาท)</label>
+                        <input type="number" min="0" id="book-rental-fee" value="0" class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs font-bold text-pastel-text focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-pastel-text mb-1">มัดจำ (บาท)</label>
+                        <input type="number" min="0" id="book-deposit" value="0" class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs font-bold text-pastel-text focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-pastel-text mb-1">ค่าส่ง (บาท)</label>
+                        <input type="number" min="0" id="book-shipping" value="0" class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs font-bold text-pastel-text focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-pastel-text mb-1">ส่วนลด (บาท)</label>
+                        <input type="number" min="0" id="book-discount" value="0" class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs font-bold text-pastel-text focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">เลขพัสดุขาไป</label>
+                        <input type="text" id="book-tracking-out" placeholder="เช่น TH0123456" class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-xs text-pastel-text focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">เลขพัสดุขากลับ</label>
+                        <input type="text" id="book-tracking-in" placeholder="เลขพัสดุลูกค้าส่งคืน" class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-xs text-pastel-text focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">สถานะการจอง</label>
+                        <select id="book-status" class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-sm text-pastel-text focus:outline-none">
+                            <option value="จองแล้ว">จองแล้ว</option>
+                            <option value="รับชุดแล้ว">รับชุดแล้ว</option>
+                            <option value="คืนแล้ว">คืนแล้ว</option>
+                            <option value="ยกเลิก">ยกเลิก</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-pastel-text mb-1">หมายเหตุ</label>
+                        <input type="text" id="book-note" placeholder="เช่น โอนมัดจำแล้ว" class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-xs text-pastel-text focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-pastel-text mb-1">บันทึกสภาพชุด / ของเสียหายตอนคืน</label>
+                    <input type="text" id="book-condition" placeholder="เช่น ครบทุกชิ้น สภาพปกติ / หักมัดจำกิ๊บหาย" class="w-full px-3.5 py-2 rounded-2xl bg-pastel-bg border border-pastel-main text-xs text-pastel-text focus:outline-none">
+                </div>
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" onclick="closeModal('booking-form-modal')" class="w-1/3 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold text-sm">ยกเลิก</button>
+                    <button type="submit" class="w-2/3 py-2.5 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white font-bold text-sm shadow-md">บันทึกคิวจอง</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: INVOICE & PACKING CHECKLIST -->
+    <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full max-w-lg bg-white rounded-3xl border-2 border-pastel-main shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-3.5 bg-pastel-light/75 border-b border-pastel-light flex items-center justify-between">
+                <h3 class="font-kawaii font-bold text-lg text-pastel-text flex items-center gap-2">
+                    <i data-lucide="receipt" class="w-5 h-5 text-pastel-deep"></i> ใบสรุปยอด &amp; เช็กลิสต์แพ็คชุด
+                </h3>
+                <button onclick="closeModal('invoice-modal')" class="w-8 h-8 rounded-full bg-white hover:bg-rose-50 text-pastel-text hover:text-rose-500 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="invoice-print-area" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-pastel-text"></div>
+            <div class="p-4 bg-pastel-bg border-t border-pastel-light flex flex-wrap gap-2">
+                <button type="button" onclick="copyInvoiceToLine()" class="flex-1 py-2.5 px-3 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                    <i class="fa-brands fa-line text-base"></i> คัดลอกส่ง LINE
+                </button>
+                <button type="button" onclick="window.print()" class="py-2.5 px-4 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4"></i> พิมพ์ใบรายการ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT CUSTOMER -->
+    <div id="customer-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-white rounded-3xl border-2 border-pastel-main shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 bg-pastel-light/75 border-b border-pastel-light flex items-center justify-between">
+                <h3 class="font-kawaii font-bold text-lg text-pastel-text">ข้อมูลลูกค้า &amp; สถานะแบล็กลิสต์</h3>
+                <button onclick="closeModal('customer-form-modal')" class="w-8 h-8 rounded-full bg-white hover:bg-rose-50 text-pastel-text hover:text-rose-500 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="customer-form" onsubmit="saveCustomer(event)" class="p-5 space-y-3.5 text-xs">
+                <input type="hidden" id="cust-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-pastel-text mb-1">ชื่อลูกค้า *</label>
+                        <input type="text" id="cust-name" required class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-pastel-text mb-1">LINE ID / เบอร์โทร *</label>
+                        <input type="text" id="cust-contact" required class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-sm focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-pastel-text mb-1">จำนวนครั้งที่เช่า</label>
+                        <input type="number" min="0" id="cust-rentals" value="1" class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-pastel-text mb-1">จำนวนครั้งที่คืนช้า</label>
+                        <input type="number" min="0" id="cust-lates" value="0" class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-sm focus:outline-none">
+                    </div>
+                </div>
+                <label class="inline-flex items-center gap-2 font-bold text-rose-600 cursor-pointer">
+                    <input type="checkbox" id="cust-blacklist" class="accent-rose-600 rounded">
+                    <span>ติดแบล็กลิสต์ (ห้ามให้เช่า / แจ้งเตือนแอดมิน)</span>
+                </label>
+                <div>
+                    <label class="block font-bold text-pastel-text mb-1">หมายเหตุ</label>
+                    <input type="text" id="cust-note" placeholder="เช่น คืนตรงเวลา / เคยทำวิกพัน" class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs focus:outline-none">
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeModal('customer-form-modal')" class="w-1/3 py-2.5 rounded-2xl bg-slate-100 text-slate-600 font-bold">ยกเลิก</button>
+                    <button type="submit" class="w-2/3 py-2.5 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white font-bold shadow-md">บันทึกข้อมูลลูกค้า</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: DELETE CONFIRM -->
+    <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="w-full max-w-xs bg-white rounded-3xl border-2 border-rose-200 p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h4 class="font-kawaii font-bold text-lg text-pastel-text mb-1">ยืนยันการลบรายการ?</h4>
+            <p id="delete-item-name" class="text-xs text-pastel-muted mb-5">ข้อมูลนี้จะถูกลบออกจากฐานข้อมูลถาวร</p>
+            <div class="flex gap-2.5">
+                <button onclick="closeModal('delete-confirm-modal')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold">ยกเลิก</button>
+                <button id="confirm-delete-btn" onclick="executeDeleteProduct()" class="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm">ลบรายการ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN APPLICATION LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, getMultiFactorResolver, TotpMultiFactorGenerator } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        const S = window.MaewShared;
+
+        const adminState = {
+            firebaseMode: false,
+            isAuthenticated: false,
+            pendingMfaResolver: null,
+            pendingMfaSecret: null,
+            pendingTotpAuth: false,
+            pendingTotpSetupSecret: '',
+            products: [],
+            bookings: [],
+            bookingRequests: [],
+            customers: [],
+            expenses: [],
+            settings: { ...S.DEFAULT_SETTINGS },
+            deletingProductId: null,
+            user: null
+        };
+
+        let db = null;
+        let auth = null;
+        let storage = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'maew-cosplay-public';
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (window.lucide) window.lucide.createIcons();
+
+            const rawConfig = typeof __firebase_config !== 'undefined'
+                ? __firebase_config
+                : (window.MAEW_FIREBASE_CONFIG ? JSON.stringify(window.MAEW_FIREBASE_CONFIG) : null);
+
+            if (rawConfig) {
+                try {
+                    const firebaseConfig = JSON.parse(rawConfig);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    storage = getStorage(app);
+                    adminState.firebaseMode = true;
+
+                    document.getElementById('login-mode-subtitle').textContent = 'เข้าสู่ระบบด้วยอีเมลแอดมิน (Firebase Auth)';
+                    document.getElementById('local-passcode-box').classList.add('hidden');
+
+                    onAuthStateChanged(auth, (user) => {
+                        if (user && !user.isAnonymous) {
+                            adminState.user = user;
+                            document.getElementById('admin-sync-label').textContent = `คลาวด์ออนไลน์ (${user.email})`;
+                            if (!S.getTotpSecret()) {
+                                startTotpSetup();
+                                return;
+                            }
+                            if (sessionStorage.getItem(S.STORAGE_KEYS.ADMIN_SESSION) !== 'true') {
+                                adminState.pendingTotpAuth = true;
+                                showLoginStep2();
+                            } else {
+                                unlockAdminWorkspace(false);
+                                subscribeToCloudData();
+                            }
+                        } else {
+                            adminState.user = null;
+                            lockAdminWorkspace();
+                        }
+                    });
+                    return;
+                } catch (err) {
+                    console.error('Firebase init error:', err);
+                }
+            }
+
+            adminState.firebaseMode = false;
+            document.getElementById('local-mode-warning').classList.remove('hidden');
+            document.getElementById('login-mode-subtitle').textContent = 'โหมดทดสอบบนเครื่อง (LocalStorage)';
+            if (sessionStorage.getItem(S.STORAGE_KEYS.ADMIN_SESSION) === 'true') {
+                unlockAdminWorkspace(false);
+            }
+            loadFromLocalStorage();
+        });
+
+        function loadFromLocalStorage() {
+            adminState.products = S.getLocalProducts().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            adminState.bookings = S.getLocalBookings().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            adminState.bookingRequests = S.getLocalList(S.STORAGE_KEYS.BOOKING_REQUESTS).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            adminState.customers = S.getLocalList(S.STORAGE_KEYS.CUSTOMERS).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            adminState.expenses = S.getLocalList(S.STORAGE_KEYS.EXPENSES).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            adminState.settings = S.getLocalSettings();
+            document.getElementById('admin-sync-label').textContent = 'ฐานข้อมูลเครื่อง (LocalStorage Sync กับหน้าร้าน)';
+            refreshAdminViews();
+        }
+
+        function subscribeToCloudData() {
+            if (!db || !adminState.user) return;
+
+            const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'store_settings', 'config');
+            onSnapshot(settingsDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    adminState.settings = { ...S.DEFAULT_SETTINGS, ...docSnap.data() };
+                    populateSettingsForm();
+                    updateGSheetStatusPill();
+                }
+            });
+
+            const productsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'products');
+            onSnapshot(productsColRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                adminState.products = items;
+                refreshAdminViews();
+            });
+
+            const bookingsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
+            onSnapshot(bookingsColRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                adminState.bookings = items;
+                updateStats();
+                renderBookingList();
+            });
+
+            const reqColRef = collection(db, 'artifacts', appId, 'public', 'data', 'booking_requests');
+            onSnapshot(reqColRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                adminState.bookingRequests = items;
+                renderBookingRequests();
+            });
+
+            const custColRef = collection(db, 'artifacts', appId, 'public', 'data', 'customers');
+            onSnapshot(custColRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                adminState.customers = items;
+                renderCustomerList();
+            });
+
+            const expColRef = collection(db, 'artifacts', appId, 'public', 'data', 'expenses');
+            onSnapshot(expColRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                adminState.expenses = items;
+                renderRevenueDashboard();
+            });
+        }
+
+        function refreshAdminViews() {
+            updateStats();
+            renderAdminProductList();
+            renderBookingRequests();
+            renderBookingList();
+            renderCustomerList();
+            renderRevenueDashboard();
+            renderSheetPreview();
+            populateSettingsForm();
+            updateGSheetStatusPill();
+        }
+
+        function updateGSheetStatusPill() {
+            const pill = document.getElementById('gsheet-status-pill');
+            if (!pill) return;
+            const url = adminState.settings.googleSheetWebhookUrl;
+            if (url) {
+                pill.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                pill.textContent = `Google Sheets: ${adminState.settings.googleSheetAutoSync ? 'Auto-Sync เปิด' : 'เชื่อมต่อแล้ว'}`;
+            } else {
+                pill.className = 'hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-pastel-bg text-pastel-muted border border-pastel-light';
+                pill.textContent = 'Google Sheets: ยังไม่เชื่อมต่อ';
+            }
+        }
+
+        async function triggerAutoSyncIfEnabled() {
+            if (adminState.settings.googleSheetAutoSync && adminState.settings.googleSheetWebhookUrl) {
+                await syncPushToGoogleSheet(true);
+            }
+        }
+
+        // Auth
+        window.togglePasswordVisibility = function () {
+            const input = document.getElementById('admin-password-input');
+            const icon = document.getElementById('password-eye-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        };
+
+        function showLoginStep2() {
+            document.getElementById('login-step-1').classList.add('hidden');
+            document.getElementById('login-step-2').classList.remove('hidden');
+            document.getElementById('totp-error-msg').classList.add('hidden');
+            document.getElementById('admin-totp-input').value = '';
+            setTimeout(() => document.getElementById('admin-totp-input').focus(), 80);
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        window.backToLoginStep1 = function () {
+            adminState.pendingMfaResolver = null;
+            adminState.pendingTotpAuth = false;
+            document.getElementById('login-step-2').classList.add('hidden');
+            document.getElementById('login-step-1').classList.remove('hidden');
+        };
+
+        function startTotpSetup() {
+            adminState.pendingMfaSecret = adminState.pendingMfaSecret || S.generateTotpSecret(20);
+            const accountLabel = adminState.user && adminState.user.email ? adminState.user.email : S.getAdminEmail();
+            const otpauthUri = `otpauth://totp/MaewCosplay:${encodeURIComponent(accountLabel)}?secret=${adminState.pendingMfaSecret}&issuer=MaewCosplay`;
+            document.getElementById('mfa-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(otpauthUri)}`;
+            document.getElementById('mfa-secret-text').textContent = adminState.pendingMfaSecret;
+            document.getElementById('mfa-enroll-input').value = '';
+            document.getElementById('mfa-enroll-error').classList.add('hidden');
+            document.getElementById('login-step-1').classList.add('hidden');
+            document.getElementById('login-step-2').classList.add('hidden');
+            document.getElementById('login-step-3').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        window.submitMfaEnroll = function (e) {
+            e.preventDefault();
+            const code = document.getElementById('mfa-enroll-input').value.trim();
+            const errEl = document.getElementById('mfa-enroll-error');
+            const btn = document.getElementById('mfa-enroll-btn');
+            errEl.classList.add('hidden');
+            if (!adminState.pendingMfaSecret) return;
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังยืนยัน...';
+            setTimeout(() => {
+                if (S.verifyTotpCode(adminState.pendingMfaSecret, code)) {
+                    S.setTotpSecret(adminState.pendingMfaSecret);
+                    adminState.pendingMfaSecret = null;
+                    sessionStorage.setItem(S.STORAGE_KEYS.ADMIN_SESSION, 'true');
+                    document.getElementById('login-step-3').classList.add('hidden');
+                    unlockAdminWorkspace(false);
+                    if (adminState.firebaseMode && adminState.user) subscribeToCloudData();
+                    S.showToast('เปิดใช้งาน 2FA เรียบร้อยแล้ว! ครั้งต่อไปต้องกรอกรหัสจากแอป', 'success');
+                } else {
+                    errEl.textContent = 'รหัสไม่ถูกต้องหรือหมดอายุ กรุณาตรวจสอบเวลาในแอป Authenticator แล้วลองใหม่';
+                    errEl.classList.remove('hidden');
+                }
+                btn.disabled = false;
+                btn.textContent = 'ยืนยันและเปิดใช้งาน 2FA';
+            }, 300);
+        };
+
+        window.submitAdminLogin = async function (e) {
+            e.preventDefault();
+            const errorMsg = document.getElementById('login-error-msg');
+            const submitBtn = document.getElementById('login-submit-btn');
+            errorMsg.classList.add('hidden');
+
+            const email = document.getElementById('admin-email-input').value.trim();
+            const password = document.getElementById('admin-password-input').value;
+
+            if (adminState.firebaseMode && auth) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'กำลังตรวจสอบ...';
+                try {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    if (S.getTotpSecret()) {
+                        adminState.pendingTotpAuth = true;
+                        showLoginStep2();
+                    } else {
+                        S.showToast('เข้าสู่ระบบแอดมินเรียบร้อยแล้ว', 'success');
+                    }
+                } catch (err) {
+                    if (err && err.code === 'auth/multi-factor-auth-required') {
+                        adminState.pendingMfaResolver = getMultiFactorResolver(auth, err);
+                        showLoginStep2();
+                    } else {
+                        errorMsg.textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+                        errorMsg.classList.remove('hidden');
+                    }
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'ถัดไป / เข้าสู่ระบบ';
+                }
+                return;
+            }
+
+            const expectedEmail = S.getAdminEmail().toLowerCase();
+            if (email.toLowerCase() === expectedEmail && password === S.getAdminPasscode()) {
+                if (S.getTotpSecret()) {
+                    adminState.pendingTotpAuth = true;
+                    showLoginStep2();
+                } else {
+                    startTotpSetup();
+                }
+            } else {
+                errorMsg.textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+                errorMsg.classList.remove('hidden');
+            }
+        };
+
+        window.submitTotpLogin = async function (e) {
+            e.preventDefault();
+            const code = document.getElementById('admin-totp-input').value.trim();
+            const errEl = document.getElementById('totp-error-msg');
+            const btn = document.getElementById('totp-submit-btn');
+            errEl.classList.add('hidden');
+
+            if (adminState.pendingMfaResolver) {
+                btn.disabled = true;
+                btn.textContent = 'กำลังตรวจสอบ...';
+                try {
+                    const totpHint = adminState.pendingMfaResolver.hints.find(h => h.factorId === TotpMultiFactorGenerator.FACTOR_ID);
+                    const assertion = TotpMultiFactorGenerator.assertionForSignIn(totpHint.uid, code);
+                    await adminState.pendingMfaResolver.resolveSignIn(assertion);
+                    adminState.pendingMfaResolver = null;
+                    S.showToast('ยืนยันตัวตน 2 ชั้นสำเร็จ', 'success');
+                } catch (err) {
+                    errEl.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'ยืนยันรหัส';
+                }
+                return;
+            }
+
+            if (S.verifyTotpCode(S.getTotpSecret(), code)) {
+                adminState.pendingTotpAuth = false;
+                sessionStorage.setItem(S.STORAGE_KEYS.ADMIN_SESSION, 'true');
+                unlockAdminWorkspace(true);
+                if (adminState.firebaseMode && adminState.user) subscribeToCloudData();
+            } else {
+                errEl.classList.remove('hidden');
+            }
+        };
+
+        function unlockAdminWorkspace(notify) {
+            adminState.isAuthenticated = true;
+            if (!adminState.firebaseMode) sessionStorage.setItem(S.STORAGE_KEYS.ADMIN_SESSION, 'true');
+            document.getElementById('admin-login-screen').classList.add('hidden');
+            document.getElementById('admin-workspace').classList.remove('hidden');
+            document.getElementById('admin-workspace').classList.add('flex');
+            refreshAdminViews();
+            if (notify) S.showToast('เข้าสู่ระบบแอดมินเรียบร้อยแล้ว', 'success');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function lockAdminWorkspace() {
+            adminState.isAuthenticated = false;
+            sessionStorage.setItem(S.STORAGE_KEYS.ADMIN_SESSION, 'false');
+            document.getElementById('admin-workspace').classList.add('hidden');
+            document.getElementById('admin-workspace').classList.remove('flex');
+            document.getElementById('admin-login-screen').classList.remove('hidden');
+            document.getElementById('login-step-2').classList.add('hidden');
+            document.getElementById('login-step-3').classList.add('hidden');
+            document.getElementById('login-step-1').classList.remove('hidden');
+            adminState.pendingMfaSecret = null;
+            document.getElementById('admin-password-input').value = '';
+        }
+
+        window.logoutAdmin = async function () {
+            if (adminState.firebaseMode && auth) await signOut(auth);
+            lockAdminWorkspace();
+            S.showToast('ออกจากระบบแอดมินแล้ว', 'info');
+        };
+
+        // Tabs
+        const TAB_HEADINGS = {
+            products: 'จัดการรายการชุด/สินค้า',
+            bookings: 'คิวเช่า & การจอง',
+            customers: 'ทะเบียนลูกค้า & แบล็กลิสต์',
+            revenue: 'สรุปรายได้ & สถิติ',
+            sheets: 'เชื่อมต่อ Google Sheets',
+            settings: 'ตั้งค่าร้าน & กติกา'
+        };
+
+        window.switchAdminTab = function (tabName) {
+            const headingEl = document.getElementById('admin-page-heading');
+            if (headingEl) headingEl.textContent = TAB_HEADINGS[tabName] || 'ระบบจัดการร้าน';
+
+            ['products', 'bookings', 'customers', 'revenue', 'sheets', 'settings'].forEach(t => {
+                const panel = document.getElementById(`admin-panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const mobBtn = document.getElementById(`mob-btn-${t}`);
+                const active = t === tabName;
+                if (panel) panel.classList.toggle('hidden', !active);
+                if (btn) {
+                    btn.className = active
+                        ? 'w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-pastel-dark text-white shadow-sm transition'
+                        : 'w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-pastel-muted hover:bg-pastel-bg hover:text-pastel-text transition';
+                }
+                if (mobBtn) {
+                    mobBtn.className = active
+                        ? 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-pastel-dark text-white'
+                        : 'shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-pastel-bg text-pastel-muted';
+                }
+            });
+            if (tabName === 'revenue') renderRevenueDashboard();
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        function updateStats() {
+            document.getElementById('stat-total').textContent = adminState.products.length;
+            document.getElementById('stat-available').textContent = adminState.products.filter(p => p.status === 'พร้อมเช่า').length;
+            document.getElementById('stat-rented').textContent = adminState.products.filter(p => p.status === 'ติดเช่า').length;
+            document.getElementById('stat-laundry').textContent = adminState.products.filter(p => p.status === 'กำลังซักรีด').length;
+            document.getElementById('stat-bookings').textContent = adminState.bookings.filter(b => b.status === 'จองแล้ว' || b.status === 'รับชุดแล้ว').length;
+        }
+
+        // Products List
+        window.renderAdminProductList = function () {
+            const listContainer = document.getElementById('admin-product-list');
+            const query = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
+            const cat = document.getElementById('admin-filter-category')?.value || 'ทั้งหมด';
+            const status = document.getElementById('admin-filter-status')?.value || 'ทั้งหมด';
+
+            const filtered = adminState.products.filter(item => {
+                const matchCat = cat === 'ทั้งหมด' || item.category === cat;
+                const matchStatus = status === 'ทั้งหมด' || item.status === status;
+                const matchQuery = !query ||
+                    item.name.toLowerCase().includes(query) ||
+                    (item.size && item.size.toLowerCase().includes(query)) ||
+                    item.id.toLowerCase().includes(query);
+                return matchCat && matchStatus && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `<div class="p-8 text-center text-xs text-pastel-muted">ไม่พบรายการสินค้าที่ตรงกับตัวกรอง</div>`;
+                return;
+            }
+
+            listContainer.innerHTML = filtered.map(item => {
+                const imgs = S.getProductImages(item);
+                return `
+                <div class="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-pastel-bg/60 transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="${S.escapeHtml(imgs[0])}" alt="" onerror="this.src='https://placehold.co/100x130/E0F4FF/334B5E?text=Cos'"
+                            class="w-12 h-16 rounded-xl object-cover border border-pastel-light shrink-0 bg-pastel-bg">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-pastel-light text-pastel-deep">${S.escapeHtml(item.category)}</span>
+                                ${item.size ? `<span class="text-[10px] text-pastel-muted font-medium">(${S.escapeHtml(item.size)})</span>` : ''}
+                                ${item.deposit ? `<span class="text-[10px] text-pink-600 font-medium">มัดจำ ${S.escapeHtml(item.deposit)}</span>` : ''}
+                                ${imgs.length > 1 ? `<span class="text-[10px] text-sky-600 font-medium">${imgs.length} รูป</span>` : ''}
+                            </div>
+                            <h5 class="font-bold text-xs sm:text-sm text-pastel-text truncate">${S.escapeHtml(item.name)}</h5>
+                            <p class="text-xs font-semibold text-pastel-deep">${S.escapeHtml(item.price)}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0 justify-end">
+                        <select onchange="quickUpdateStatus('${S.escapeHtml(item.id)}', this.value)"
+                            class="px-2.5 py-1.5 rounded-xl border text-xs font-bold focus:outline-none ${
+                                item.status === 'พร้อมเช่า' ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                                : item.status === 'ติดเช่า' ? 'bg-rose-50 border-rose-200 text-rose-600'
+                                : 'bg-amber-50 border-amber-200 text-amber-700'
+                            }">
+                            ${S.PRODUCT_STATUSES.map(st => `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                        <button onclick="openProductFormModal('${S.escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-xl bg-pastel-light hover:bg-pastel-dark text-pastel-deep hover:text-white text-xs font-semibold transition">
+                            <i class="fa-solid fa-pen mr-1"></i>แก้ไข
+                        </button>
+                        <button onclick="confirmDeleteProduct('${S.escapeHtml(item.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-semibold transition" title="ลบสินค้า">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;}).join('');
+        };
+
+        window.quickUpdateStatus = async function (productId, newStatus) {
+            if (!adminState.isAuthenticated) return;
+            const item = adminState.products.find(p => p.id === productId);
+            if (!item) return;
+
+            const updated = { ...item, status: newStatus };
+            try {
+                if (db && adminState.user) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', productId), updated);
+                } else {
+                    const idx = adminState.products.findIndex(p => p.id === productId);
+                    if (idx > -1) adminState.products[idx] = updated;
+                    S.saveLocalProducts(adminState.products);
+                    refreshAdminViews();
+                }
+                S.showToast(`อัปเดตสถานะ "${item.name}" เป็น ${newStatus}`, 'success');
+                triggerAutoSyncIfEnabled();
+            } catch (err) {
+                console.error(err);
+                S.showToast('ไม่สามารถอัปเดตสถานะได้', 'error');
+            }
+        };
+
+        // Product Form & Gallery Manager
+        window.openProductFormModal = function (productId = null) {
+            if (!adminState.isAuthenticated) return;
+            const form = document.getElementById('product-form');
+            form.reset();
+            document.getElementById('prod-id').value = '';
+            document.getElementById('prod-extra-images').value = '';
+
+            if (productId) {
+                const item = adminState.products.find(p => p.id === productId);
+                if (!item) return;
+                const imgs = S.getProductImages(item);
+                document.getElementById('product-form-title').textContent = 'แก้ไขรายละเอียดชุด / สินค้า';
+                document.getElementById('prod-id').value = item.id;
+                document.getElementById('prod-name').value = item.name;
+                document.getElementById('prod-category').value = item.category;
+                document.getElementById('prod-size').value = item.size || '';
+                document.getElementById('prod-price').value = item.price;
+                document.getElementById('prod-deposit').value = item.deposit || '';
+                document.getElementById('prod-status').value = item.status || 'พร้อมเช่า';
+                document.getElementById('prod-image-url').value = imgs[0];
+                document.getElementById('prod-image-preview').src = imgs[0];
+                document.getElementById('prod-extra-images').value = imgs.slice(1).join('\n');
+                document.getElementById('prod-description').value = item.description || '';
+                document.getElementById('prod-checklist').value = item.checklist || '';
+                document.getElementById('prod-cost-price').value = item.costPrice || '';
+                document.getElementById('prod-variants').value = Array.isArray(item.variants)
+                    ? item.variants.map(v => `${v.label} | ${v.price} | ${v.deposit || ''}`).join('\n')
+                    : '';
+            } else {
+                document.getElementById('product-form-title').textContent = 'เพิ่มชุด / สินค้าใหม่';
+                document.getElementById('prod-image-preview').src = 'https://placehold.co/300x400/E0F4FF/334B5E?text=Maew+Cosplay';
+            }
+            openModal('product-form-modal');
+            renderAdminGalleryManager();
+        };
+
+        window.updateImagePreviewFromUrl = function () {
+            const url = document.getElementById('prod-image-url').value.trim();
+            if (url) document.getElementById('prod-image-preview').src = url;
+            renderAdminGalleryManager();
+        };
+
+        function getFormGalleryList() {
+            const main = document.getElementById('prod-image-url').value.trim();
+            const extras = document.getElementById('prod-extra-images').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            const list = [];
+            if (main) list.push(main);
+            extras.forEach(u => { if (!list.includes(u)) list.push(u); });
+            return list;
+        }
+
+        function setFormGalleryList(list) {
+            document.getElementById('prod-image-url').value = list[0] || '';
+            document.getElementById('prod-image-preview').src = list[0] || 'https://placehold.co/300x400/E0F4FF/334B5E?text=Maew+Cosplay';
+            document.getElementById('prod-extra-images').value = list.slice(1).join('\n');
+            renderAdminGalleryManager();
+        }
+
+        window.renderAdminGalleryManager = function () {
+            const container = document.getElementById('admin-prod-gallery-thumbs');
+            if (!container) return;
+            const list = getFormGalleryList();
+            if (list.length === 0) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+            container.classList.remove('hidden');
+            container.innerHTML = list.map((url, idx) => `
+                <div class="relative shrink-0 w-16 h-20 rounded-xl overflow-hidden border-2 ${idx === 0 ? 'border-pastel-dark ring-2 ring-pastel-main' : 'border-pastel-light'} bg-white group">
+                    <img src="${S.escapeHtml(url)}" alt="" onerror="this.src='https://placehold.co/100x130/E0F4FF/334B5E?text=Img'" class="w-full h-full object-cover">
+                    <button type="button" onclick="removeGalleryImage(${idx})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] flex items-center justify-center shadow" title="ลบรูป">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    ${idx === 0
+                        ? `<span class="absolute inset-x-0 bottom-0 bg-pastel-dark/90 text-white text-[9px] font-bold text-center py-0.5">ปกหลัก</span>`
+                        : `<button type="button" onclick="setGalleryCover(${idx})" class="absolute inset-x-0 bottom-0 bg-slate-900/70 hover:bg-pastel-dark text-white text-[9px] font-bold text-center py-0.5 opacity-0 group-hover:opacity-100 transition">ตั้งเป็นปก</button>`
+                    }
+                </div>
+            `).join('');
+        };
+
+        window.setGalleryCover = function (idx) {
+            const list = getFormGalleryList();
+            if (idx <= 0 || idx >= list.length) return;
+            const [picked] = list.splice(idx, 1);
+            list.unshift(picked);
+            setFormGalleryList(list);
+        };
+
+        window.removeGalleryImage = function (idx) {
+            const list = getFormGalleryList();
+            list.splice(idx, 1);
+            setFormGalleryList(list);
+        };
+
+        window.handleImageFileUpload = function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = async function () {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 900;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > height) {
+                        if (width > maxDim) { height *= maxDim / width; width = maxDim; }
+                    } else {
+                        if (height > maxDim) { width *= maxDim / height; height = maxDim; }
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+
+                    let finalUrl = '';
+                    if (storage && adminState.user) {
+                        try {
+                            S.showToast('กำลังอัปโหลดรูปขึ้น Cloud Storage...', 'info');
+                            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+                            const fileRef = storageRef(storage, `artifacts/${appId}/products/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.jpg`);
+                            await uploadBytes(fileRef, blob, { contentType: 'image/jpeg' });
+                            finalUrl = await getDownloadURL(fileRef);
+                        } catch (err) {
+                            console.error('Firebase Storage upload error:', err);
+                            S.showToast('อัปโหลดขึ้น Storage ไม่สำเร็จ', 'error');
+                            return;
+                        }
+                    } else {
+                        finalUrl = canvas.toDataURL('image/jpeg', 0.75);
+                    }
+
+                    const mainInput = document.getElementById('prod-image-url');
+                    const extraInput = document.getElementById('prod-extra-images');
+                    if (!mainInput.value.trim()) {
+                        mainInput.value = finalUrl;
+                        document.getElementById('prod-image-preview').src = finalUrl;
+                    } else {
+                        extraInput.value = extraInput.value.trim() ? `${extraInput.value.trim()}\n${finalUrl}` : finalUrl;
+                    }
+                    renderAdminGalleryManager();
+                    S.showToast('เพิ่มรูปภาพเรียบร้อยแล้ว', 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        };
+
+        window.saveProduct = async function (e) {
+            e.preventDefault();
+            if (!adminState.isAuthenticated) return;
+
+            const btn = document.getElementById('save-product-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...`;
+
+            const existingId = document.getElementById('prod-id').value;
+            const id = existingId || `cos-${Date.now()}`;
+            const mainImage = document.getElementById('prod-image-url').value.trim() || 'https://placehold.co/600x800/E0F4FF/334B5E?text=Maew+Cosplay';
+            const extraImages = document.getElementById('prod-extra-images').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            const allImages = [mainImage, ...extraImages.filter(u => u !== mainImage)];
+            const existingItem = adminState.products.find(p => p.id === existingId);
+
+            const variantsRaw = document.getElementById('prod-variants')?.value || '';
+            const variants = variantsRaw.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+                const parts = line.split('|').map(s => s.trim());
+                return { label: parts[0] || 'แพ็คเกจ', price: parts[1] || '', deposit: parts[2] || '' };
+            }).filter(v => v.label && v.price);
+
+            const productData = {
+                id,
+                name: document.getElementById('prod-name').value.trim(),
+                category: document.getElementById('prod-category').value,
+                size: document.getElementById('prod-size').value.trim(),
+                price: document.getElementById('prod-price').value.trim(),
+                deposit: document.getElementById('prod-deposit').value.trim(),
+                costPrice: Number(document.getElementById('prod-cost-price')?.value) || 0,
+                variants,
+                status: document.getElementById('prod-status').value,
+                image: mainImage,
+                images: allImages,
+                description: document.getElementById('prod-description').value.trim(),
+                checklist: document.getElementById('prod-checklist').value.trim(),
+                createdAt: existingItem ? existingItem.createdAt : Date.now()
+            };
+
+            try {
+                if (db && adminState.user) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', id), productData);
+                } else {
+                    const idx = adminState.products.findIndex(p => p.id === id);
+                    if (idx > -1) adminState.products[idx] = productData;
+                    else adminState.products.unshift(productData);
+                    S.saveLocalProducts(adminState.products);
+                    refreshAdminViews();
+                }
+
+                closeModal('product-form-modal');
+                S.showToast(existingId ? 'แก้ไขข้อมูลชุดเรียบร้อยแล้ว' : 'เพิ่มสินค้าใหม่เข้าสู่หน้าร้านเรียบร้อยแล้ว', 'success');
+                triggerAutoSyncIfEnabled();
+            } catch (err) {
+                console.error(err);
+                const msg = err && err.name === 'QuotaExceededError'
+                    ? 'พื้นที่จัดเก็บเต็ม! กรุณาใช้ลิงก์รูปภาพ หรือเชื่อมต่อ Firebase Storage'
+                    : 'เกิดข้อผิดพลาดในการบันทึกข้อมูล';
+                S.showToast(msg, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-check"></i> บันทึกข้อมูลถาวร`;
+            }
+        };
+
+        window.confirmDeleteProduct = function (productId) {
+            if (!adminState.isAuthenticated) return;
+            const item = adminState.products.find(p => p.id === productId);
+            if (!item) return;
+            adminState.deletingProductId = productId;
+            document.getElementById('delete-item-name').textContent = `ต้องการลบ "${item.name}" ใช่หรือไม่?`;
+            openModal('delete-confirm-modal');
+        };
+
+        window.executeDeleteProduct = async function () {
+            const id = adminState.deletingProductId;
+            if (!id || !adminState.isAuthenticated) return;
+
+            const btn = document.getElementById('confirm-delete-btn');
+            btn.disabled = true;
+            btn.textContent = 'กำลังลบ...';
+
+            try {
+                if (db && adminState.user) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', id));
+                } else {
+                    adminState.products = adminState.products.filter(p => p.id !== id);
+                    S.saveLocalProducts(adminState.products);
+                    refreshAdminViews();
+                }
+                closeModal('delete-confirm-modal');
+                S.showToast('ลบรายการออกจากฐานข้อมูลเรียบร้อยแล้ว', 'success');
+                triggerAutoSyncIfEnabled();
+            } catch (err) {
+                console.error(err);
+                S.showToast('ไม่สามารถลบรายการได้', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'ลบรายการ';
+                adminState.deletingProductId = null;
+            }
+        };
+
+        // Bookings CRUD + Availability Sync + Invoice + Revenue
+        async function syncAvailabilityFromBookings(bookingData, isDelete = false) {
+            const slotId = bookingData.id;
+            const isActive = !isDelete && (bookingData.status === 'จองแล้ว' || bookingData.status === 'รับชุดแล้ว');
+            const slot = {
+                id: slotId,
+                productId: bookingData.productId,
+                startDate: bookingData.startDate,
+                endDate: bookingData.endDate,
+                status: bookingData.status
+            };
+
+            if (db && adminState.user) {
+                try {
+                    if (isActive) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'availability', slotId), slot);
+                    } else {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'availability', slotId));
+                    }
+                } catch (e) {
+                    console.warn('Availability sync warning:', e);
+                }
+            } else {
+                const slots = adminState.bookings
+                    .filter(b => b.status === 'จองแล้ว' || b.status === 'รับชุดแล้ว')
+                    .map(b => ({ id: b.id, productId: b.productId, startDate: b.startDate, endDate: b.endDate, status: b.status }));
+                S.saveLocalAvailability(slots);
+            }
+        }
+
+        function isCustomerBlacklisted(contact, name) {
+            const cClean = String(contact || '').trim().toLowerCase();
+            const nClean = String(name || '').trim().toLowerCase();
+            return adminState.customers.some(c =>
+                c.isBlacklisted &&
+                ((cClean && String(c.contact || '').trim().toLowerCase() === cClean) ||
+                 (nClean && String(c.name || '').trim().toLowerCase() === nClean))
+            );
+        }
+
+        window.renderBookingRequests = function () {
+            const box = document.getElementById('admin-booking-requests-box');
+            const list = document.getElementById('admin-booking-requests-list');
+            const countEl = document.getElementById('pending-req-count');
+            if (!box || !list) return;
+
+            const pending = adminState.bookingRequests.filter(r => r.status === 'รออนุมัติ');
+            if (pending.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            countEl.textContent = pending.length;
+
+            list.innerHTML = pending.map(r => {
+                const isBl = isCustomerBlacklisted(r.contact, r.customerName);
+                return `
+                <div class="p-3 rounded-xl bg-white border ${isBl ? 'border-rose-400' : 'border-sky-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <a href="${S.escapeHtml(r.slipImage)}" target="_blank" class="shrink-0" title="คลิกเพื่อดูรูปสลิป">
+                            <img src="${S.escapeHtml(r.slipImage)}" alt="Slip" class="w-12 h-14 rounded-lg object-cover border border-sky-200">
+                        </a>
+                        <div class="min-w-0 text-xs space-y-0.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-bold text-pastel-text">${S.escapeHtml(r.customerName)}</span>
+                                <span class="text-sky-700 font-medium">(${S.escapeHtml(r.contact)})</span>
+                                ${isBl ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">ติดแบล็กลิสต์!</span>` : ''}
+                            </div>
+                            <p class="font-semibold text-pastel-text truncate">${S.escapeHtml(r.productName)} ${r.variantLabel ? `[${S.escapeHtml(r.variantLabel)}]` : ''}</p>
+                            <p class="text-[11px] text-pastel-muted">วันที่: ${S.escapeHtml(r.startDate)} ถึง ${S.escapeHtml(r.endDate)} • ยอดโอน: ${(Number(r.amount) || 0).toLocaleString()} บ.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 justify-end">
+                        <button onclick="approveBookingRequest('${S.escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            อนุมัติ &amp; สร้างคิว
+                        </button>
+                        <button onclick="rejectBookingRequest('${S.escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-bold transition">
+                            ปฏิเสธ
+                        </button>
+                    </div>
+                </div>
+            `;}).join('');
+        };
+
+        window.approveBookingRequest = async function (reqId) {
+            const req = adminState.bookingRequests.find(r => r.id === reqId);
+            if (!req) return;
+            const product = adminState.products.find(p => p.id === req.productId);
+            const bkId = `bk-${Date.now()}`;
+            const bookingData = {
+                id: bkId,
+                productId: req.productId,
+                productName: req.variantLabel ? `${req.productName} [${req.variantLabel}]` : req.productName,
+                customerName: req.customerName,
+                contact: req.contact,
+                startDate: req.startDate,
+                endDate: req.endDate,
+                rentalFee: product ? S.parsePriceNumber(product.price) : 0,
+                depositAmount: Number(req.amount) || 0,
+                shippingFee: 0,
+                discount: 0,
+                trackingOut: '',
+                trackingIn: '',
+                status: 'จองแล้ว',
+                note: req.note ? `${req.note} (โอนมัดจำผ่าน QR แล้ว)` : 'โอนมัดจำผ่าน QR แล้ว',
+                conditionNote: '',
+                createdAt: Date.now()
+            };
+
+            try {
+                if (db && adminState.user) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', bkId), bookingData);
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'booking_requests', reqId), { ...req, status: 'อนุมัติแล้ว' });
+                } else {
+                    adminState.bookings.unshift(bookingData);
+                    S.saveLocalBookings(adminState.bookings);
+                    adminState.bookingRequests = adminState.bookingRequests.map(r => r.id === reqId ? { ...r, status: 'อนุมัติแล้ว' } : r);
+                    S.saveLocalList(S.STORAGE_KEYS.BOOKING_REQUESTS, adminState.bookingRequests);
+                    refreshAdminViews();
+                }
+                await syncAvailabilityFromBookings(bookingData, false);
+                S.showToast('อนุมัติคำขอจองและสร้างคิวเรียบร้อยแล้ว!', 'success');
+                triggerAutoSyncIfEnabled();
+            } catch (err) {
+                console.error(err);
+                S.showToast('ไม่สามารถอนุมัติคำขอได้', 'error');
+            }
+        };
+
+        window.rejectBookingRequest = async function (reqId) {
+            const req = adminState.bookingRequests.find(r => r.id === reqId);
+            if (!req) return;
+            try {
+                if (db && adminState.user) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'booking_requests', reqId));
+                } else {
+                    adminState.bookingRequests = adminState.bookingRequests.filter(r => r.id !== reqId);
+                    S.saveLocalList(S.STORAGE_KEYS.BOOKING_REQUESTS, adminState.bookingRequests);
+                    renderBookingRequests();
+                }
+                S.showToast('ปฏิเสธคำขอจองแล้ว', 'info');
+            } catch (err) {
+                S.showToast('เกิดข้อผิดพลาด', 'error');
+            }
+        };
+
+        window.renderBookingList = function () {
+            const container = document.getElementById('admin-booking-list');
+            if (!container) return;
+            if (adminState.bookings.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-xs text-pastel-muted">ยังไม่มีรายการจองชุด กด "เพิ่มคิวจองใหม่" เพื่อเริ่มบันทึกได้เลย</div>`;
+                return;
+            }
+
+            const today = new Date().toISOString().slice(0, 10);
+            container.innerHTML = adminState.bookings.map(b => {
+                const isOverdue = b.status === 'รับชุดแล้ว' && b.endDate && b.endDate < today;
+                const isBl = isCustomerBlacklisted(b.contact, b.customerName);
+                const total = Math.max(0, (Number(b.rentalFee) || 0) + (Number(b.depositAmount) || 0) + (Number(b.shippingFee) || 0) - (Number(b.discount) || 0));
+                return `
+                <div class="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${isOverdue ? 'bg-rose-50/70' : 'hover:bg-pastel-bg/60'}">
+                    <div class="min-w-0 space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-xs sm:text-sm text-pastel-text">${S.escapeHtml(b.customerName)}</span>
+                            <span class="text-xs text-pastel-deep font-medium">(${S.escapeHtml(b.contact)})</span>
+                            ${isBl ? `<span class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">แบล็กลิสต์</span>` : ''}
+                            ${isOverdue ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">เลยกำหนดคืน</span>` : ''}
+                            ${total > 0 ? `<span class="px-2 py-0.5 rounded-full bg-pastel-yellow text-amber-900 text-[10px] font-bold">รวม ${total.toLocaleString()} บ.</span>` : ''}
+                        </div>
+                        <p class="text-xs font-semibold text-pastel-text truncate">ชุด: ${S.escapeHtml(b.productName)}</p>
+                        <p class="text-[11px] ${isOverdue ? 'text-rose-600 font-semibold' : 'text-pastel-muted'}">รับชุด: ${S.escapeHtml(b.startDate)} • คืนชุด: ${S.escapeHtml(b.endDate)} ${b.trackingOut ? `• พัสดุส่ง: ${S.escapeHtml(b.trackingOut)}` : ''} ${b.note ? `• ${S.escapeHtml(b.note)}` : ''}</p>
+                        ${b.conditionNote ? `<p class="text-[11px] text-amber-700 font-medium">สภาพชุด: ${S.escapeHtml(b.conditionNote)}</p>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0 justify-end">
+                        ${b.trackingOut ? `<button onclick="notifyCustomerLine('${S.escapeHtml(b.id)}', 'tracking')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-semibold transition" title="แจ้งเลขพัสดุทาง LINE"><i class="fa-brands fa-line"></i> พัสดุ</button>` : ''}
+                        <button onclick="notifyCustomerLine('${S.escapeHtml(b.id)}', 'reminder')" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 text-xs font-semibold transition" title="เตือนคืนชุดทาง LINE"><i class="fa-brands fa-line"></i> เตือนคืน</button>
+                        <button onclick="openInvoiceModal('${S.escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-pastel-light text-pastel-deep border border-pastel-main text-xs font-semibold transition" title="บิล / เช็กลิสต์">
+                            <i class="fa-solid fa-receipt"></i> บิล
+                        </button>
+                        <button onclick="openBookingFormModal('${S.escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-xl bg-pastel-light hover:bg-pastel-dark text-pastel-deep hover:text-white text-xs font-semibold transition" title="แก้ไขคิว">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <select onchange="quickUpdateBookingStatus('${S.escapeHtml(b.id)}', this.value)"
+                            class="px-2.5 py-1.5 rounded-xl border text-xs font-bold focus:outline-none ${
+                                b.status === 'จองแล้ว' ? 'bg-sky-50 border-sky-200 text-sky-700'
+                                : b.status === 'รับชุดแล้ว' ? 'bg-rose-50 border-rose-200 text-rose-600'
+                                : b.status === 'คืนแล้ว' ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                                : 'bg-slate-100 border-slate-200 text-slate-600'
+                            }">
+                            ${S.BOOKING_STATUSES.map(st => `<option value="${st}" ${b.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                        <button onclick="deleteBooking('${S.escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-semibold transition" title="ลบคิว">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;}).join('');
+        };
+
+        window.notifyCustomerLine = async function (bookingId, type) {
+            const b = adminState.bookings.find(x => x.id === bookingId);
+            if (!b) return;
+            const store = adminState.settings.storeName || 'Maew Cosplay';
+            const msg = type === 'tracking'
+                ? `สวัสดีค่ะคุณ ${b.customerName} ร้าน ${store} จัดส่งชุด "${b.productName}" ให้แล้วนะคะ\nเลขพัสดุ: ${b.trackingOut}\nกำหนดคืนชุดวันที่: ${b.endDate} ค่ะ`
+                : `สวัสดีค่ะคุณ ${b.customerName} แจ้งเตือนกำหนดคืนชุด "${b.productName}" ในวันที่ ${b.endDate} นะคะ (รบกวนส่งเลขพัสดุขากลับให้ทางร้านด้วยน้า)`;
+
+            await S.copyToClipboard(msg);
+            if (adminState.settings.lineWebhookUrl) {
+                try {
+                    await fetch(adminState.settings.lineWebhookUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ type, booking: b, message: msg })
+                    });
+                    S.showToast('ส่งแจ้งเตือนผ่าน LINE Webhook และคัดลอกข้อความแล้ว!', 'success');
+                    return;
+                } catch (e) {}
+            }
+            S.showToast('คัดลอกข้อความแจ้งเตือนแล้ว! นำไปวางในแชท LINE ได้ทันที', 'success');
+        };
+
+        window.autoFillBookingPrices = function () {
+            const productId = document.getElementById('book-product-id').value;
+            const product = adminState.products.find(p => p.id === productId);
+            if (!product) return;
+            if (!document.getElementById('book-id').value) {
+                document.getElementById('book-rental-fee').value = S.parsePriceNumber(product.price);
+                document.getElementById('book-deposit').value = S.parsePriceNumber(product.deposit);
+            }
+        };
+
+        window.openBookingFormModal = function (bookingId = null) {
+            if (!adminState.isAuthenticated) return;
+            document.getElementById('booking-form').reset();
+            document.getElementById('book-id').value = '';
+            const select = document.getElementById('book-product-id');
+            select.innerHTML = adminState.products.map(p => `<option value="${S.escapeHtml(p.id)}">${S.escapeHtml(p.name)} (${S.escapeHtml(p.status)})</option>`).join('');
+
+            if (bookingId) {
+                const b = adminState.bookings.find(x => x.id === bookingId);
+                if (!b) return;
+                document.getElementById('booking-form-title').textContent = 'แก้ไขข้อมูลคิวจอง';
+                document.getElementById('book-id').value = b.id;
+                document.getElementById('book-product-id').value = b.productId;
+                document.getElementById('book-customer').value = b.customerName || '';
+                document.getElementById('book-contact').value = b.contact || '';
+                document.getElementById('book-start').value = b.startDate || '';
+                document.getElementById('book-end').value = b.endDate || '';
+                document.getElementById('book-rental-fee').value = b.rentalFee || 0;
+                document.getElementById('book-deposit').value = b.depositAmount || 0;
+                document.getElementById('book-shipping').value = b.shippingFee || 0;
+                document.getElementById('book-discount').value = b.discount || 0;
+                document.getElementById('book-tracking-out').value = b.trackingOut || '';
+                document.getElementById('book-tracking-in').value = b.trackingIn || '';
+                document.getElementById('book-status').value = b.status || 'จองแล้ว';
+                document.getElementById('book-note').value = b.note || '';
+                document.getElementById('book-condition').value = b.conditionNote || '';
+            } else {
+                document.getElementById('booking-form-title').textContent = 'บันทึกคิวจอง / เช่าชุด';
+                autoFillBookingPrices();
+            }
+            openModal('booking-form-modal');
+        };
+
+        window.saveBooking = async function (e) {
+            e.preventDefault();
+            if (!adminState.isAuthenticated) return;
+            const existingId = document.getElementById('book-id').value;
+            const id = existingId || `bk-${Date.now()}`;
+            const productId = document.getElementById('book-product-id').value;
+            const product = adminState.products.find(p => p.id === productId);
+            const existing = adminState.bookings.find(b => b.id === existingId);
+
+            const bookingData = {
+                id,
+                productId,
+                productName: product ? product.name : productId,
+                customerName: document.getElementById('book-customer').value.trim(),
+                contact: document.getElementById('book-contact').value.trim(),
+                startDate: document.getElementById('book-start').value,
+                endDate: document.getElementById('book-end').value,
+                rentalFee: Number(document.getElementById('book-rental-fee').value) || 0,
+                depositAmount: Number(document.getElementById('book-deposit').value) || 0,
+                shippingFee: Number(document.getElementById('book-shipping').value) || 0,
+                discount: Number(document.getElementById('book-discount').value) || 0,
+                trackingOut: document.getElementById('book-tracking-out').value.trim(),
+                trackingIn: document.getElementById('book-tracking-in').value.trim(),
+                status: document.getElementById('book-status').value,
+                note: document.getElementById('book-note').value.trim(),
+                conditionNote: document.getElementById('book-condition').value.trim(),
+                createdAt: existing ? existing.createdAt : Date.now()
+            };
+
+            try {
+                if (db && adminState.user) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', id), bookingData);
+                } else {
+                    const idx = adminState.bookings.findIndex(b => b.id === id);
+                    if (idx > -1) adminState.bookings[idx] = bookingData;
+                    else adminState.bookings.unshift(bookingData);
+                    S.saveLocalBookings(adminState.bookings);
+                    updateStats();
+                    renderBookingList();
+                }
+                await syncAvailabilityFromBookings(bookingData, false);
+                closeModal('booking-form-modal');
+                S.showToast('บันทึกคิวจองเรียบร้อยแล้ว', 'success');
+                triggerAutoSyncIfEnabled();
+            } catch (err) {
+                console.error(err);
+                S.showToast('ไม่สามารถบันทึกคิวจองได้', 'error');
+            }
+        };
+
+        window.quickUpdateBookingStatus = async function (bookingId, newStatus) {
+            if (!adminState.isAuthenticated) return;
+            const item = adminState.bookings.find(b => b.id === bookingId);
+            if (!item) return;
+            const updated = { ...item, status: newStatus };
+            try {
+                if (db && adminState.user) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', bookingId), updated);
+                } else {
+                    const idx = adminState.bookings.findIndex(b => b.id === bookingId);
+                    if (idx > -1) adminState.bookings[idx] = updated;
+                    S.saveLocalBookings(adminState.bookings);
+                    updateStats();
+                    renderBookingList();
+                }
+                await syncAvailabilityFromBookings(updated, false);
+                S.showToast(`อัปเดตสถานะคิวเป็น ${newStatus}`, 'success');
+                triggerAutoSyncIfEnabled();
+            } catch (err) {
+                console.error(err);
+                S.showToast('ไม่สามารถอัปเดตสถานะคิวได้', 'error');
+            }
+        };
+
+        window.deleteBooking = async function (bookingId) {
+            if (!adminState.isAuthenticated) return;
+            const item = adminState.bookings.find(b => b.id === bookingId);
+            try {
+                if (db && adminState.user) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', bookingId));
+                } else {
+                    adminState.bookings = adminState.bookings.filter(b => b.id !== bookingId);
+                    S.saveLocalBookings(adminState.bookings);
+                    updateStats();
+                    renderBookingList();
+                }
+                if (item) await syncAvailabilityFromBookings(item, true);
+                S.showToast('ลบคิวจองแล้ว', 'success');
+                triggerAutoSyncIfEnabled();
+            } catch (err) {
+                console.error(err);
+                S.showToast('ไม่สามารถลบคิวจองได้', 'error');
+            }
+        };
+
+        // Invoice & Packing Checklist
+        let currentInvoiceBooking = null;
+        window.openInvoiceModal = function (bookingId) {
+            const b = adminState.bookings.find(x => x.id === bookingId);
+            if (!b) return;
+            currentInvoiceBooking = b;
+            const product = adminState.products.find(p => p.id === b.productId);
+            const checklistItems = (product && product.checklist ? product.checklist : '')
+                .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+            const rental = Number(b.rentalFee) || 0;
+            const deposit = Number(b.depositAmount) || 0;
+            const shipping = Number(b.shippingFee) || 0;
+            const discount = Number(b.discount) || 0;
+            const netTotal = Math.max(0, rental + deposit + shipping - discount);
+
+            document.getElementById('invoice-print-area').innerHTML = `
+                <div class="border-b border-pastel-light pb-3 flex items-start justify-between">
+                    <div>
+                        <h4 class="font-kawaii font-bold text-base text-pastel-text">${S.escapeHtml(adminState.settings.storeName || 'Maew Cosplay')}</h4>
+                        <p class="text-[11px] text-pastel-muted">ใบสรุปยอดเช่า &amp; เช็กลิสต์อุปกรณ์</p>
+                    </div>
+                    <span class="text-[11px] font-mono text-pastel-muted">#${S.escapeHtml(b.id)}</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs bg-pastel-bg p-3 rounded-2xl border border-pastel-light">
+                    <div><strong>ผู้เช่า:</strong> ${S.escapeHtml(b.customerName)}</div>
+                    <div><strong>ติดต่อ:</strong> ${S.escapeHtml(b.contact)}</div>
+                    <div><strong>รับชุด:</strong> ${S.escapeHtml(b.startDate)}</div>
+                    <div><strong>คืนชุด:</strong> ${S.escapeHtml(b.endDate)}</div>
+                    <div class="col-span-2"><strong>ชุด:</strong> ${S.escapeHtml(b.productName)}</div>
+                    ${b.trackingOut ? `<div class="col-span-2"><strong>พัสดุขาไป:</strong> ${S.escapeHtml(b.trackingOut)}</div>` : ''}
+                </div>
+
+                <div class="space-y-1.5 text-xs border-b border-pastel-light pb-3">
+                    <div class="flex justify-between"><span>ค่าเช่าชุด</span><span>${rental.toLocaleString()} บาท</span></div>
+                    <div class="flex justify-between"><span>ค่ามัดจำ (ได้คืนเมื่อคืนชุดปกติ)</span><span>${deposit.toLocaleString()} บาท</span></div>
+                    <div class="flex justify-between"><span>ค่าจัดส่ง</span><span>${shipping.toLocaleString()} บาท</span></div>
+                    ${discount > 0 ? `<div class="flex justify-between text-rose-500"><span>ส่วนลด</span><span>-${discount.toLocaleString()} บาท</span></div>` : ''}
+                    <div class="flex justify-between font-bold text-sm text-pastel-deep pt-1.5 border-t border-pastel-light">
+                        <span>ยอดรวมสุทธิ</span><span>${netTotal.toLocaleString()} บาท</span>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="font-bold text-xs text-pastel-text mb-2">เช็กลิสต์อุปกรณ์ในชุด:</p>
+                    ${checklistItems.length > 0
+                        ? `<div class="space-y-1.5">${checklistItems.map(item => `
+                            <label class="flex items-center gap-2 text-xs cursor-pointer">
+                                <input type="checkbox" class="accent-pastel-dark rounded">
+                                <span>${S.escapeHtml(item)}</span>
+                            </label>`).join('')}</div>`
+                        : `<p class="text-[11px] text-pastel-muted">ยังไม่ได้ระบุเช็กลิสต์อุปกรณ์ในข้อมูลชุดนี้</p>`
+                    }
+                </div>
+            `;
+            openModal('invoice-modal');
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.copyInvoiceToLine = async function () {
+            const b = currentInvoiceBooking;
+            if (!b) return;
+            const rental = Number(b.rentalFee) || 0;
+            const deposit = Number(b.depositAmount) || 0;
+            const shipping = Number(b.shippingFee) || 0;
+            const discount = Number(b.discount) || 0;
+            const netTotal = Math.max(0, rental + deposit + shipping - discount);
+
+            const lines = [
+                `สรุปยอดเช่าชุดร้าน ${adminState.settings.storeName || 'Maew Cosplay'}`,
+                `คุณ: ${b.customerName}`,
+                `ชุด: ${b.productName}`,
+                `วันที่เช่า: ${b.startDate} ถึง ${b.endDate}`,
+                `--------------------`,
+                `ค่าเช่า: ${rental.toLocaleString()} บาท`,
+                `ค่ามัดจำ: ${deposit.toLocaleString()} บาท (โอนคืนหลังตรวจชุด)`,
+                `ค่าจัดส่ง: ${shipping.toLocaleString()} บาท`,
+                discount > 0 ? `ส่วนลด: -${discount.toLocaleString()} บาท` : null,
+                `ยอดโอนสุทธิ: ${netTotal.toLocaleString()} บาท`,
+                b.trackingOut ? `เลขพัสดุ: ${b.trackingOut}` : null
+            ].filter(Boolean);
+
+            await S.copyToClipboard(lines.join('\n'));
+            S.showToast('คัดลอกใบสรุปยอดสำหรับส่ง LINE แล้ว!', 'success');
+        };
+
+        // Customer CRM & Blacklist
+        window.renderCustomerList = function () {
+            const container = document.getElementById('admin-customer-list');
+            if (!container) return;
+            if (adminState.customers.length === 0) {
+                container.innerHTML = `<div class="p-8 text-center text-xs text-pastel-muted">ยังไม่มีข้อมูลลูกค้าในระบบ</div>`;
+                return;
+            }
+            container.innerHTML = adminState.customers.map(c => `
+                <div class="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${c.isBlacklisted ? 'bg-rose-50/70' : 'hover:bg-pastel-bg/60'}">
+                    <div class="min-w-0 space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-xs sm:text-sm text-pastel-text">${S.escapeHtml(c.name)}</span>
+                            <span class="text-xs text-pastel-deep font-medium">(${S.escapeHtml(c.contact)})</span>
+                            ${c.isBlacklisted
+                                ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">แบล็กลิสต์</span>`
+                                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">ปกติ</span>`
+                            }
+                        </div>
+                        <p class="text-[11px] text-pastel-muted">เช่าแล้ว ${Number(c.rentalCount) || 0} ครั้ง • คืนช้า ${Number(c.lateCount) || 0} ครั้ง ${c.note ? `• ${S.escapeHtml(c.note)}` : ''}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 justify-end">
+                        <button onclick="openCustomerFormModal('${S.escapeHtml(c.id)}')" class="px-3 py-1.5 rounded-xl bg-pastel-light hover:bg-pastel-dark text-pastel-deep hover:text-white text-xs font-semibold transition">แก้ไข</button>
+                        <button onclick="deleteCustomer('${S.escapeHtml(c.id)}')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white text-xs font-semibold transition"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.openCustomerFormModal = function (custId = null) {
+            document.getElementById('customer-form').reset();
+            document.getElementById('cust-id').value = '';
+            if (custId) {
+                const c = adminState.customers.find(x => x.id === custId);
+                if (!c) return;
+                document.getElementById('cust-id').value = c.id;
+                document.getElementById('cust-name').value = c.name || '';
+                document.getElementById('cust-contact').value = c.contact || '';
+                document.getElementById('cust-rentals').value = c.rentalCount || 0;
+                document.getElementById('cust-lates').value = c.lateCount || 0;
+                document.getElementById('cust-blacklist').checked = Boolean(c.isBlacklisted);
+                document.getElementById('cust-note').value = c.note || '';
+            }
+            openModal('customer-form-modal');
+        };
+
+        window.saveCustomer = async function (e) {
+            e.preventDefault();
+            const existingId = document.getElementById('cust-id').value;
+            const id = existingId || `cust-${Date.now()}`;
+            const existing = adminState.customers.find(c => c.id === existingId);
+            const data = {
+                id,
+                name: document.getElementById('cust-name').value.trim(),
+                contact: document.getElementById('cust-contact').value.trim(),
+                rentalCount: Number(document.getElementById('cust-rentals').value) || 0,
+                lateCount: Number(document.getElementById('cust-lates').value) || 0,
+                isBlacklisted: document.getElementById('cust-blacklist').checked,
+                note: document.getElementById('cust-note').value.trim(),
+                createdAt: existing ? existing.createdAt : Date.now()
+            };
+            try {
+                if (db && adminState.user) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'customers', id), data);
+                } else {
+                    const idx = adminState.customers.findIndex(c => c.id === id);
+                    if (idx > -1) adminState.customers[idx] = data;
+                    else adminState.customers.unshift(data);
+                    S.saveLocalList(S.STORAGE_KEYS.CUSTOMERS, adminState.customers);
+                    renderCustomerList();
+                    renderBookingRequests();
+                    renderBookingList();
+                }
+                closeModal('customer-form-modal');
+                S.showToast('บันทึกข้อมูลลูกค้าแล้ว', 'success');
+            } catch (err) {
+                S.showToast('ไม่สามารถบันทึกข้อมูลลูกค้าได้', 'error');
+            }
+        };
+
+        window.deleteCustomer = async function (custId) {
+            try {
+                if (db && adminState.user) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'customers', custId));
+                } else {
+                    adminState.customers = adminState.customers.filter(c => c.id !== custId);
+                    S.saveLocalList(S.STORAGE_KEYS.CUSTOMERS, adminState.customers);
+                    renderCustomerList();
+                }
+                S.showToast('ลบข้อมูลลูกค้าแล้ว', 'info');
+            } catch (err) {
+                S.showToast('ลบไม่สำเร็จ', 'error');
+            }
+        };
+
+        // Revenue, Expenses & ROI Analytics
+        window.saveExpense = async function (e) {
+            e.preventDefault();
+            const id = `exp-${Date.now()}`;
+            const data = {
+                id,
+                title: document.getElementById('exp-title').value.trim(),
+                amount: Number(document.getElementById('exp-amount').value) || 0,
+                date: document.getElementById('exp-date').value,
+                createdAt: Date.now()
+            };
+            try {
+                if (db && adminState.user) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'expenses', id), data);
+                } else {
+                    adminState.expenses.unshift(data);
+                    S.saveLocalList(S.STORAGE_KEYS.EXPENSES, adminState.expenses);
+                    renderRevenueDashboard();
+                }
+                document.getElementById('exp-title').value = '';
+                document.getElementById('exp-amount').value = '';
+                S.showToast('บันทึกรายจ่ายแล้ว', 'success');
+            } catch (err) {
+                S.showToast('บันทึกรายจ่ายไม่สำเร็จ', 'error');
+            }
+        };
+
+        window.deleteExpense = async function (expId) {
+            try {
+                if (db && adminState.user) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'expenses', expId));
+                } else {
+                    adminState.expenses = adminState.expenses.filter(x => x.id !== expId);
+                    S.saveLocalList(S.STORAGE_KEYS.EXPENSES, adminState.expenses);
+                    renderRevenueDashboard();
+                }
+                S.showToast('ลบรายจ่ายแล้ว', 'info');
+            } catch (err) {
+                S.showToast('ลบไม่สำเร็จ', 'error');
+            }
+        };
+
+        function renderRevenueDashboard() {
+            const activeBookings = adminState.bookings.filter(b => b.status !== 'ยกเลิก');
+            let totalRev = 0;
+            let heldDeposit = 0;
+            const productCounts = {};
+
+            activeBookings.forEach(b => {
+                const fee = Math.max(0, (Number(b.rentalFee) || 0) - (Number(b.discount) || 0));
+                totalRev += fee;
+                if (b.status === 'จองแล้ว' || b.status === 'รับชุดแล้ว') {
+                    heldDeposit += (Number(b.depositAmount) || 0);
+                }
+                if (!productCounts[b.productId]) productCounts[b.productId] = { name: b.productName, count: 0, rev: 0 };
+                productCounts[b.productId].count += 1;
+                productCounts[b.productId].rev += fee;
+            });
+
+            const totalExp = adminState.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            const netProfit = totalRev - totalExp;
+
+            document.getElementById('rev-total').textContent = `${totalRev.toLocaleString()} บาท`;
+            document.getElementById('rev-expenses').textContent = `${totalExp.toLocaleString()} บาท`;
+            document.getElementById('rev-net').textContent = `${netProfit.toLocaleString()} บาท`;
+            document.getElementById('rev-deposits').textContent = `${heldDeposit.toLocaleString()} บาท`;
+
+            const expList = document.getElementById('admin-expense-list');
+            if (expList) {
+                expList.innerHTML = adminState.expenses.length === 0
+                    ? `<div class="py-4 text-center text-pastel-muted">ยังไม่มีรายการรายจ่าย</div>`
+                    : adminState.expenses.map(ex => `
+                        <div class="py-2 flex items-center justify-between gap-2">
+                            <span class="truncate font-medium text-pastel-text">${S.escapeHtml(ex.title)} <span class="text-pastel-muted">(${S.escapeHtml(ex.date)})</span></span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-bold text-rose-600">-${(Number(ex.amount) || 0).toLocaleString()} บ.</span>
+                                <button onclick="deleteExpense('${S.escapeHtml(ex.id)}')" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+                    `).join('');
+            }
+
+            const topList = Object.entries(productCounts).sort((a, b) => b[1].count - a[1].count).slice(0, 5);
+            const container = document.getElementById('rev-top-products');
+            if (topList.length === 0) {
+                container.innerHTML = `<p class="text-xs text-pastel-muted">ยังไม่มีข้อมูลการเช่าเพื่อคำนวณสถิติ</p>`;
+                return;
+            }
+            const maxCount = topList[0][1].count || 1;
+            container.innerHTML = topList.map(([prodId, info], idx) => {
+                const prod = adminState.products.find(p => p.id === prodId);
+                const cost = prod ? (Number(prod.costPrice) || 0) : 0;
+                const roiBadge = cost > 0
+                    ? (info.rev >= cost ? `<span class="text-emerald-600 font-bold">คุ้มทุนแล้ว</span>` : `<span class="text-amber-600">ขาดอีก ${(cost - info.rev).toLocaleString()} บ.</span>`)
+                    : '';
+                return `
+                <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span class="truncate pr-2">${idx + 1}. ${S.escapeHtml(info.name)}</span>
+                        <span class="shrink-0 text-pastel-deep">${info.count} ครั้ง (${info.rev.toLocaleString()} บ.) ${roiBadge}</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-white border border-pastel-light overflow-hidden">
+                        <div class="h-full bg-pastel-dark rounded-full" style="width: ${Math.round((info.count / maxCount) * 100)}%"></div>
+                    </div>
+                </div>
+            `;}).join('');
+        }
+
+        // Google Sheets Live Sync
+        window.saveGoogleSheetConfig = async function (e) {
+            e.preventDefault();
+            const url = document.getElementById('setting-gsheet-url').value.trim();
+            await persistSettings({ ...adminState.settings, googleSheetWebhookUrl: url }, 'บันทึกการเชื่อมต่อ Google Sheets แล้ว');
+        };
+
+        window.toggleAutoSync = async function (enabled) {
+            await persistSettings({ ...adminState.settings, googleSheetAutoSync: enabled }, enabled ? 'เปิดใช้งาน Auto-Sync แล้ว' : 'ปิด Auto-Sync แล้ว');
+        };
+
+        window.syncPushToGoogleSheet = async function (silent = false) {
+            const url = adminState.settings.googleSheetWebhookUrl;
+            if (!url) {
+                if (!silent) S.showToast('กรุณาวาง Google Apps Script URL ก่อน', 'error');
+                return;
+            }
+            const btn = document.getElementById('btn-gsheet-push');
+            if (btn && !silent) btn.disabled = true;
+            try {
+                const res = await S.pushToGoogleSheet(url, adminState.products, adminState.bookings);
+                if (!silent) S.showToast(`ซิงค์ขึ้น Google Sheet สำเร็จ (${res.productCount} ชุด, ${res.bookingCount} คิว)`, 'success');
+            } catch (err) {
+                console.error('Google Sheet push error:', err);
+                if (!silent) S.showToast('ซิงค์ไม่สำเร็จ กรุณาตรวจสอบ Web App URL และสิทธิ์ Anyone', 'error');
+            } finally {
+                if (btn && !silent) btn.disabled = false;
+            }
+        };
+
+        window.syncPullFromGoogleSheet = async function () {
+            const url = adminState.settings.googleSheetWebhookUrl;
+            if (!url) {
+                S.showToast('กรุณาวาง Google Apps Script URL ก่อน', 'error');
+                return;
+            }
+            const btn = document.getElementById('btn-gsheet-pull');
+            if (btn) btn.disabled = true;
+            try {
+                const data = await S.pullFromGoogleSheet(url);
+                const incomingProducts = Array.isArray(data.products) ? data.products : [];
+                if (incomingProducts.length === 0) {
+                    S.showToast('ไม่พบข้อมูลในชีต Products', 'info');
+                    return;
+                }
+                const normalized = incomingProducts.map(p => ({
+                    id: String(p.id || `cos-${Date.now()}`),
+                    name: String(p.name || ''),
+                    category: String(p.category || 'ชุดพร้อมคอส'),
+                    size: String(p.size || ''),
+                    price: String(p.price || ''),
+                    deposit: String(p.deposit || ''),
+                    status: String(p.status || 'พร้อมเช่า'),
+                    image: String(p.image || '').startsWith('[') ? 'https://placehold.co/600x800/E0F4FF/334B5E?text=Maew+Cosplay' : String(p.image || ''),
+                    description: String(p.description || ''),
+                    createdAt: Number(p.createdAt) || Date.now()
+                }));
+
+                if (db && adminState.user) {
+                    for (const p of normalized) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', p.id), p);
+                    }
+                } else {
+                    adminState.products = normalized;
+                    S.saveLocalProducts(adminState.products);
+                    refreshAdminViews();
+                }
+                S.showToast(`ดึงข้อมูลจาก Google Sheet สำเร็จ (${normalized.length} รายการ)`, 'success');
+            } catch (err) {
+                console.error('Google Sheet pull error:', err);
+                S.showToast('ดึงข้อมูลจาก Google Sheet ไม่สำเร็จ', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
+
+        // Settings
+        function populateSettingsForm() {
+            document.getElementById('setting-store-name').value = adminState.settings.storeName || '';
+            document.getElementById('setting-store-tagline').value = adminState.settings.tagline || '';
+            document.getElementById('setting-welcome-title').value = adminState.settings.welcomeTitle || '';
+            document.getElementById('setting-tiktok').value = adminState.settings.tiktok || '';
+            document.getElementById('setting-tiktok-url').value = adminState.settings.tiktokUrl || '';
+            document.getElementById('setting-line').value = adminState.settings.lineId || '';
+            document.getElementById('setting-promptpay').value = adminState.settings.promptpayId || '';
+            document.getElementById('setting-line-webhook').value = adminState.settings.lineWebhookUrl || '';
+            document.getElementById('setting-rental-rules').value = adminState.settings.rentalRules || S.DEFAULT_SETTINGS.rentalRules;
+            document.getElementById('setting-gsheet-url').value = adminState.settings.googleSheetWebhookUrl || '';
+            document.getElementById('setting-gsheet-autosync').checked = Boolean(adminState.settings.googleSheetAutoSync);
+            const adminEmailEl = document.getElementById('setting-admin-email');
+            if (adminEmailEl) adminEmailEl.value = S.getAdminEmail();
+            updateTotpSettingsUI();
+        }
+
+        function updateTotpSettingsUI() {
+            const hasTotp = Boolean(S.getTotpSecret());
+            const badge = document.getElementById('totp-status-badge');
+            const disabledBox = document.getElementById('totp-disabled-actions');
+            const enabledBox = document.getElementById('totp-enabled-actions');
+            const setupBox = document.getElementById('totp-setup-box');
+            if (!badge) return;
+
+            if (hasTotp) {
+                badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700';
+                badge.textContent = 'เปิดใช้งาน 2FA อยู่';
+                disabledBox.classList.add('hidden');
+                setupBox.classList.add('hidden');
+                enabledBox.classList.remove('hidden');
+            } else {
+                badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+                badge.textContent = 'ยังไม่เปิดใช้งาน';
+                disabledBox.classList.remove('hidden');
+                enabledBox.classList.add('hidden');
+            }
+        }
+
+        window.startTotpSetup = function () {
+            const secret = S.generateTotpSecret(20);
+            adminState.pendingTotpSetupSecret = secret;
+            const accountLabel = adminState.user ? adminState.user.email : S.getAdminEmail();
+            const otpauthUri = `otpauth://totp/MaewCosplay:${encodeURIComponent(accountLabel)}?secret=${secret}&issuer=MaewCosplay`;
+            document.getElementById('totp-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(otpauthUri)}`;
+            document.getElementById('totp-secret-text').textContent = secret;
+            document.getElementById('totp-verify-input').value = '';
+            document.getElementById('totp-disabled-actions').classList.add('hidden');
+            document.getElementById('totp-setup-box').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.cancelTotpSetup = function () {
+            adminState.pendingTotpSetupSecret = '';
+            document.getElementById('totp-setup-box').classList.add('hidden');
+            updateTotpSettingsUI();
+        };
+
+        window.copyTotpSecret = async function () {
+            if (!adminState.pendingTotpSetupSecret) return;
+            await S.copyToClipboard(adminState.pendingTotpSetupSecret);
+            S.showToast('คัดลอก Secret Key แล้ว', 'success');
+        };
+
+        window.confirmTotpSetup = function () {
+            const code = document.getElementById('totp-verify-input').value.trim();
+            if (!S.verifyTotpCode(adminState.pendingTotpSetupSecret, code)) {
+                S.showToast('รหัส 6 หลักไม่ถูกต้อง กรุณาลองใหม่', 'error');
+                return;
+            }
+            S.setTotpSecret(adminState.pendingTotpSetupSecret);
+            adminState.pendingTotpSetupSecret = '';
+            updateTotpSettingsUI();
+            S.showToast('เปิดใช้งานยืนยันตัวตน 2 ชั้น (2FA) เรียบร้อยแล้ว!', 'success');
+        };
+
+        async function persistSettings(updatedSettings, successMsg) {
+            try {
+                if (db && adminState.user) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'store_settings', 'config'), updatedSettings);
+                } else {
+                    adminState.settings = updatedSettings;
+                    S.saveLocalSettings(updatedSettings);
+                    updateGSheetStatusPill();
+                }
+                S.showToast(successMsg, 'success');
+            } catch (err) {
+                console.error(err);
+                S.showToast('เกิดข้อผิดพลาดในการบันทึกการตั้งค่า', 'error');
+            }
+        }
+
+        window.saveStoreSettings = async function (e) {
+            e.preventDefault();
+            if (!adminState.isAuthenticated) return;
+
+            const btn = document.getElementById('save-settings-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...`;
+
+            const tiktokHandle = document.getElementById('setting-tiktok').value.trim() || '@maewcosplay';
+            const cleanTiktokHandle = tiktokHandle.startsWith('@') ? tiktokHandle : `@${tiktokHandle}`;
+
+            const updatedSettings = {
+                ...adminState.settings,
+                storeName: document.getElementById('setting-store-name').value.trim() || 'Maew Cosplay',
+                tagline: document.getElementById('setting-store-tagline').value.trim(),
+                welcomeTitle: document.getElementById('setting-welcome-title').value.trim(),
+                tiktok: cleanTiktokHandle,
+                tiktokUrl: document.getElementById('setting-tiktok-url').value.trim() || `https://www.tiktok.com/${cleanTiktokHandle}`,
+                lineId: document.getElementById('setting-line').value.trim() || 'maewcosplay',
+                promptpayId: document.getElementById('setting-promptpay')?.value.trim() || '',
+                lineWebhookUrl: document.getElementById('setting-line-webhook')?.value.trim() || '',
+                rentalRules: document.getElementById('setting-rental-rules').value.trim()
+            };
+
+            const newAdminEmail = document.getElementById('setting-admin-email')?.value.trim();
+            if (newAdminEmail && !adminState.firebaseMode) {
+                S.setAdminEmail(newAdminEmail);
+            }
+            const oldPasscode = document.getElementById('setting-old-passcode')?.value || '';
+            const newPasscode = document.getElementById('setting-new-passcode')?.value.trim();
+            if (newPasscode && !adminState.firebaseMode) {
+                if (oldPasscode !== S.getAdminPasscode()) {
+                    S.showToast('รหัสผ่านเดิมไม่ถูกต้อง ไม่สามารถเปลี่ยนรหัสผ่านได้', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> บันทึกการตั้งค่าเว็บไซต์ถาวร`;
+                    if (window.lucide) window.lucide.createIcons();
+                    return;
+                }
+                S.setAdminPasscode(newPasscode);
+                document.getElementById('setting-old-passcode').value = '';
+                document.getElementById('setting-new-passcode').value = '';
+            }
+
+            await persistSettings(updatedSettings, 'บันทึกการตั้งค่าเว็บไซต์ถาวรเรียบร้อยแล้ว');
+            btn.disabled = false;
+            btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> บันทึกการตั้งค่าเว็บไซต์ถาวร`;
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        // Export & Backup
+        function renderSheetPreview() {
+            const tbody = document.getElementById('sheet-preview-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = adminState.products.map(item => `
+                <tr class="hover:bg-pastel-bg/50">
+                    <td class="p-2.5 font-mono text-[11px] text-pastel-muted">${S.escapeHtml(item.id)}</td>
+                    <td class="p-2.5 font-semibold text-pastel-text">${S.escapeHtml(item.name)}</td>
+                    <td class="p-2.5 text-pastel-deep">${S.escapeHtml(item.category)}</td>
+                    <td class="p-2.5">${S.escapeHtml(item.size || '-')}</td>
+                    <td class="p-2.5">${S.escapeHtml(item.price)}</td>
+                    <td class="p-2.5">${S.escapeHtml(item.deposit || '-')}</td>
+                    <td class="p-2.5">${S.escapeHtml(item.status)}</td>
+                </tr>
+            `).join('');
+        }
+
+        window.exportToGoogleSheetCSV = function () {
+            const BOM = '\uFEFF';
+            const headers = ['รหัสสินค้า (ID)', 'ชื่อชุด / สินค้า', 'หมวดหมู่', 'ไซส์', 'ราคาเช่า', 'มัดจำ', 'สถานะ', 'รายละเอียด', 'ลิงก์รูปภาพ'];
+            const rows = adminState.products.map(p => [
+                p.id, p.name, p.category, p.size || '-', p.price, p.deposit || '-', p.status,
+                (p.description || '').replace(/\n/g, ' | '),
+                p.image && p.image.startsWith('data:') ? '[อัปโหลดรูปภาพในระบบ]' : (p.image || '')
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+
+            const blob = new Blob([BOM + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            downloadBlob(blob, `Maew_Cosplay_Database_${new Date().toISOString().slice(0, 10)}.csv`);
+            S.showToast('ดาวน์โหลดไฟล์ .CSV สำหรับ Google Sheet เรียบร้อยแล้ว!', 'success');
+        };
+
+        window.copyTableForGoogleSheets = async function () {
+            const headers = ['รหัสสินค้า', 'ชื่อชุด/สินค้า', 'หมวดหมู่', 'ไซส์', 'ราคาเช่า', 'มัดจำ', 'สถานะ', 'รายละเอียด'];
+            const rows = adminState.products.map(p => [
+                p.id, p.name, p.category, p.size || '-', p.price, p.deposit || '-', p.status,
+                (p.description || '').replace(/\n/g, ' ')
+            ].join('\t'));
+            await S.copyToClipboard([headers.join('\t'), ...rows].join('\n'));
+            S.showToast('คัดลอกตารางแล้ว! กดวาง (Ctrl+V) ใน Google Sheet ได้ทันที', 'success');
+        };
+
+        window.exportJsonBackup = function () {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                settings: adminState.settings,
+                products: adminState.products,
+                bookings: adminState.bookings
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+            downloadBlob(blob, `Maew_Cosplay_Backup_${new Date().toISOString().slice(0, 10)}.json`);
+            S.showToast('สำรองข้อมูลไฟล์ .JSON เรียบร้อยแล้ว!', 'success');
+        };
+
+        window.importJsonBackup = function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!Array.isArray(parsed.products)) throw new Error('Invalid backup format');
+
+                    if (db && adminState.user) {
+                        if (parsed.settings) {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'store_settings', 'config'), { ...S.DEFAULT_SETTINGS, ...parsed.settings });
+                        }
+                        for (const p of parsed.products) {
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', p.id), p);
+                        }
+                        if (Array.isArray(parsed.bookings)) {
+                            for (const b of parsed.bookings) {
+                                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', b.id), b);
+                            }
+                        }
+                    } else {
+                        if (parsed.settings) {
+                            adminState.settings = { ...S.DEFAULT_SETTINGS, ...parsed.settings };
+                            S.saveLocalSettings(adminState.settings);
+                        }
+                        adminState.products = parsed.products;
+                        S.saveLocalProducts(adminState.products);
+                        if (Array.isArray(parsed.bookings)) {
+                            adminState.bookings = parsed.bookings;
+                            S.saveLocalBookings(adminState.bookings);
+                        }
+                        refreshAdminViews();
+                    }
+                    S.showToast(`นำเข้าข้อมูลสำเร็จ (${parsed.products.length} รายการ)`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    S.showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        window.openModal = function (modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeModal = function (modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        ['product-form-modal', 'booking-form-modal', 'customer-form-modal', 'invoice-modal', 'delete-confirm-modal'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('click', (e) => {
+                    if (e.target === el) closeModal(id);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

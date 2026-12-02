@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maew Cosplay - ร้านเช่าชุดคอสเพลย์สไตล์คาวาอี้</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23E0F4FF'/%3E%3Cpath d='M14 26L10 10L24 18C26.5 17.2 29.2 16.8 32 16.8C34.8 16.8 37.5 17.2 40 18L54 10L50 26C52.5 29.5 54 33.8 54 38.5C54 49 44.2 54 32 54C19.8 54 10 49 10 38.5C10 33.8 11.5 29.5 14 26Z' fill='%23FFFFFF' stroke='%23334B5E' stroke-width='3.5' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='36' r='2.5' fill='%23334B5E'/%3E%3Ccircle cx='40' cy='36' r='2.5' fill='%23334B5E'/%3E%3Cpath d='M29 41C30.2 42.5 31.8 42.5 32 41C32.2 42.5 33.8 42.5 35 41' fill='none' stroke='%23334B5E' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+    <meta name="description" content="ร้านเช่าชุดคอสเพลย์ วิกผม และพร็อพน่ารักๆ เช็คสถานะชุด ไซส์ ราคาเช่า และทักแชทสั่งเช่าผ่าน LINE ได้ทันที">
+    <meta property="og:title" content="Maew Cosplay - ร้านเช่าชุดคอสเพลย์">
+    <meta property="og:description" content="คลังชุดคอสเพลย์ วิกผม และพร็อพพร้อมเช่า ดูไซส์และราคาได้ทันที">
+    <meta property="og:type" content="website">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="firebase-config.js"></script>
+    <script src="shared.js"></script>
+    <script>
+        tailwind.config = window.MaewShared.getTailwindConfig();
+    </script>
+
+    <style>
+        body {
+            background-color: #F4FAFF;
+            background-image:
+                radial-gradient(#CBE9F8 1.5px, transparent 1.5px),
+                radial-gradient(#FFE5EC 1.5px, #F4FAFF 1.5px);
+            background-size: 38px 38px;
+            background-position: 0 0, 19px 19px;
+            color: #334B5E;
+            overflow-x: hidden;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.85) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.15) rotate(15deg); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+        .animate-twinkle-delay { animation: twinkle 4s ease-in-out 1.5s infinite; }
+        .animate-float { animation: floatSlow 3.8s ease-in-out infinite; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        *:not(input):not(textarea) { caret-color: transparent; }
+
+        .cat-card-wrapper { position: relative; }
+        .cat-card-wrapper::before,
+        .cat-card-wrapper::after {
+            content: '';
+            position: absolute;
+            top: -7px;
+            width: 20px;
+            height: 20px;
+            background: #FFFFFF;
+            border: 2px solid #B8E4FF;
+            border-bottom: none;
+            border-right: none;
+            border-radius: 6px 0 0 0;
+            z-index: 0;
+            transition: transform 0.25s ease;
+        }
+        .cat-card-wrapper::before { left: 18px; transform: rotate(25deg); }
+        .cat-card-wrapper::after { right: 18px; transform: rotate(65deg); }
+        .cat-card-wrapper:hover::before { transform: rotate(20deg) translateY(-2px); }
+        .cat-card-wrapper:hover::after { transform: rotate(70deg) translateY(-2px); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-pastel-main selection:text-pastel-text">
+
+    <!-- Subtle Ambient Stars -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+        <svg class="absolute top-20 left-4 w-5 h-5 text-pastel-dark/35 animate-twinkle" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/>
+        </svg>
+        <svg class="absolute top-36 right-6 w-5 h-5 text-pastel-accent/55 animate-twinkle-delay" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/>
+        </svg>
+        <svg class="absolute bottom-36 left-8 w-4 h-4 text-amber-300/65 animate-twinkle" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/>
+        </svg>
+        <svg class="absolute bottom-24 right-10 w-5 h-5 text-pastel-dark/30 animate-twinkle-delay" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z"/>
+        </svg>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- HEADER / NAVBAR -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-2 border-pastel-light shadow-sm">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <a href="#" onclick="resetFilter(event)" class="flex items-center gap-2.5 group">
+                <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-pastel-light to-pastel-main flex items-center justify-center shadow-inner border-2 border-white group-hover:scale-105 transition-transform">
+                    <svg class="w-7 h-7 text-pastel-text" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 26L10 10L24 18C26.5 17.2 29.2 16.8 32 16.8C34.8 16.8 37.5 17.2 40 18L54 10L50 26C52.5 29.5 54 33.8 54 38.5C54 49 44.2 54 32 54C19.8 54 10 49 10 38.5C10 33.8 11.5 29.5 14 26Z" fill="#FFFFFF"/>
+                        <circle cx="24" cy="36" r="2.2" fill="currentColor" stroke="none"/>
+                        <circle cx="40" cy="36" r="2.2" fill="currentColor" stroke="none"/>
+                        <path d="M29 41C30.2 42.5 31.8 42.5 32 41C32.2 42.5 33.8 42.5 35 41"/>
+                        <path d="M6 36H13M6 41H13M51 36H58M51 41H58" stroke-width="2.2"/>
+                    </svg>
+                    <span class="absolute -top-1 -right-1 text-amber-400"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i></span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 id="header-store-name" class="font-kawaii font-bold text-xl sm:text-2xl text-pastel-text tracking-wide">
+                            Maew Cosplay
+                        </h1>
+                        <i data-lucide="paw-print" class="w-4 h-4 text-pastel-dark"></i>
+                    </div>
+                    <p id="header-store-tagline" class="text-[11px] sm:text-xs text-pastel-muted font-medium truncate max-w-[185px] sm:max-w-xs">
+                        ร้านเช่าชุดคอสเพลย์ วิก &amp; พร็อพน่ารักๆ
+                    </p>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-2">
+                <div id="db-status-badge" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-pastel-light/80 border border-pastel-main select-none cursor-default" title="กำลังโหลด...">
+                    <span id="db-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+                </div>
+
+                <button onclick="openModal('rental-rules-modal')" class="px-3 py-2 rounded-2xl bg-pastel-light hover:bg-pastel-main/70 text-pastel-text border border-pastel-main transition-all flex items-center gap-1.5 shadow-sm active:scale-95 text-xs font-semibold">
+                    <i data-lucide="book-open" class="w-4 h-4 text-pastel-deep"></i>
+                    <span>กติกา &amp; วิธีเช่า</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 flex-grow max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
+
+        <!-- Welcome & Search Bar -->
+        <section class="mb-5 rounded-3xl bg-gradient-to-r from-white via-pastel-light/85 to-white border-2 border-white shadow-card p-3.5 sm:px-6 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 text-center sm:text-left">
+                <div class="hidden sm:flex w-10 h-10 rounded-2xl bg-pastel-yellow items-center justify-center text-amber-600 shadow-sm border border-amber-200/70 animate-float">
+                    <i data-lucide="cat" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h2 id="welcome-banner-title" class="font-kawaii font-bold text-base sm:text-lg text-pastel-text flex items-center justify-center sm:justify-start gap-1.5">
+                        <span>ยินดีต้อนรับสู่คลังชุดคอสเพลย์ Maew Cosplay</span>
+                        <i data-lucide="heart" class="w-4 h-4 text-pastel-accent fill-pastel-accent/40"></i>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-pastel-muted">
+                        แตะที่รูปชุดเพื่อดูรายละเอียดไซส์ ราคาเช่า ค่ามัดจำ และกดทักแชท LINE ได้ทันที
+                    </p>
+                </div>
+            </div>
+
+            <div class="relative w-full sm:w-64">
+                <input type="text" id="search-input" oninput="renderProducts()" placeholder="ค้นหาชื่อชุด, ตัวละคร, ไซส์..."
+                    class="w-full pl-9 pr-4 py-2 rounded-2xl bg-white/95 border border-pastel-main text-xs sm:text-sm text-pastel-text placeholder-pastel-muted/75 focus:outline-none focus:ring-2 focus:ring-pastel-dark/50 transition">
+                <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-pastel-dark"></i>
+            </div>
+        </section>
+
+        <!-- CATEGORY TABS -->
+        <nav aria-label="หมวดหมู่สินค้า" class="mb-4">
+            <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5 pt-1 px-0.5"></div>
+        </nav>
+
+        <!-- FILTER & SORT BAR -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
+            <div class="flex items-center gap-2">
+                <h3 id="current-category-title" class="font-kawaii font-bold text-base sm:text-lg text-pastel-text flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-pastel-dark"></i> ทั้งหมด
+                </h3>
+                <span id="product-count-label" class="text-xs font-medium text-pastel-muted bg-white/90 px-3 py-1 rounded-full border border-pastel-light shadow-sm">
+                    0 รายการ
+                </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 border border-pastel-light text-xs font-semibold text-pastel-text cursor-pointer select-none shadow-sm hover:bg-pastel-light/50 transition">
+                    <input type="checkbox" id="filter-available-only" onchange="renderProducts()" class="accent-pastel-dark rounded">
+                    <span>เฉพาะพร้อมเช่า</span>
+                </label>
+
+                <select id="filter-size-select" onchange="renderProducts()" class="px-3 py-1.5 rounded-full bg-white/90 border border-pastel-light text-xs font-semibold text-pastel-text focus:outline-none focus:border-pastel-dark shadow-sm">
+                    <option value="ทั้งหมด">ทุกไซส์</option>
+                    <option value="S">ไซส์ S</option>
+                    <option value="M">ไซส์ M</option>
+                    <option value="L">ไซส์ L</option>
+                    <option value="XL">ไซส์ XL</option>
+                    <option value="ฟรีไซส์">ฟรีไซส์</option>
+                </select>
+
+                <select id="sort-select" onchange="renderProducts()" class="px-3 py-1.5 rounded-full bg-white/90 border border-pastel-light text-xs font-semibold text-pastel-text focus:outline-none focus:border-pastel-dark shadow-sm">
+                    <option value="newest">ใหม่ล่าสุด</option>
+                    <option value="price-asc">ราคา: ต่ำ → สูง</option>
+                    <option value="price-desc">ราคา: สูง → ต่ำ</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- PRODUCT GRID -->
+        <section>
+            <div id="loading-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
+                <div class="bg-white rounded-3xl p-2.5 shadow-card animate-pulse">
+                    <div class="aspect-[3/4] bg-pastel-light/70 rounded-2xl mb-2.5"></div>
+                    <div class="h-4 bg-pastel-light/70 rounded-full w-3/4 mb-2"></div>
+                    <div class="h-4 bg-pastel-light/50 rounded-full w-1/2"></div>
+                </div>
+                <div class="bg-white rounded-3xl p-2.5 shadow-card animate-pulse">
+                    <div class="aspect-[3/4] bg-pastel-light/70 rounded-2xl mb-2.5"></div>
+                    <div class="h-4 bg-pastel-light/70 rounded-full w-3/4 mb-2"></div>
+                    <div class="h-4 bg-pastel-light/50 rounded-full w-1/2"></div>
+                </div>
+                <div class="bg-white rounded-3xl p-2.5 shadow-card animate-pulse hidden sm:block">
+                    <div class="aspect-[3/4] bg-pastel-light/70 rounded-2xl mb-2.5"></div>
+                    <div class="h-4 bg-pastel-light/70 rounded-full w-3/4 mb-2"></div>
+                    <div class="h-4 bg-pastel-light/50 rounded-full w-1/2"></div>
+                </div>
+                <div class="bg-white rounded-3xl p-2.5 shadow-card animate-pulse hidden lg:block">
+                    <div class="aspect-[3/4] bg-pastel-light/70 rounded-2xl mb-2.5"></div>
+                    <div class="h-4 bg-pastel-light/70 rounded-full w-3/4 mb-2"></div>
+                    <div class="h-4 bg-pastel-light/50 rounded-full w-1/2"></div>
+                </div>
+            </div>
+
+            <div id="product-grid" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6 pt-2"></div>
+
+            <div id="empty-state" class="hidden text-center py-14 px-4 bg-white/85 rounded-3xl border-2 border-pastel-light shadow-card">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-pastel-light/70 text-pastel-deep flex items-center justify-center">
+                    <i data-lucide="paw-print" class="w-7 h-7"></i>
+                </div>
+                <h4 class="font-kawaii font-bold text-lg text-pastel-text mb-1">ยังไม่มีรายการที่ตรงกับเงื่อนไข</h4>
+                <p class="text-xs sm:text-sm text-pastel-muted mb-4">ลองเลือกดูหมวดหมู่อื่น หรือล้างตัวกรองดูนะเมี๊ยว~</p>
+                <button onclick="resetFilter()" class="px-5 py-2 rounded-2xl bg-pastel-main/60 hover:bg-pastel-main text-pastel-text text-xs sm:text-sm font-semibold transition">
+                    ดูสินค้าทั้งหมด
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 mt-12 bg-white/95 border-t-2 border-pastel-main/50 pt-8 pb-6">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <div class="flex items-center justify-center gap-3 mb-4 text-pastel-dark/70 text-xs">
+                <span class="h-[1px] w-12 bg-pastel-main"></span>
+                <span class="inline-flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="paw-print" class="w-3.5 h-3.5"></i>
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                </span>
+                <span class="h-[1px] w-12 bg-pastel-main"></span>
+            </div>
+
+            <h2 id="footer-store-name" class="font-kawaii font-bold text-xl text-pastel-text mb-1">Maew Cosplay</h2>
+            <p class="text-xs sm:text-sm text-pastel-muted mb-5">สนใจเช่าชุด สอบถามคิวว่าง หรือขอรูปเพิ่มเติม ติดต่อได้ทางช่องทางด้านล่างเลยนะคะ</p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-6">
+                <div class="w-full sm:w-auto flex items-center justify-between sm:justify-center gap-3 px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main/70 shadow-sm">
+                    <a id="footer-tiktok-link" href="https://www.tiktok.com/@maewcosplay" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 text-pastel-text hover:text-pastel-deep transition">
+                        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm shadow-sm">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </span>
+                        <div class="text-left">
+                            <span class="block text-[10px] text-pastel-muted leading-none">TikTok (คลิกเพื่อเปิด)</span>
+                            <span id="footer-tiktok-text" class="text-xs sm:text-sm font-bold">@maewcosplay</span>
+                        </div>
+                    </a>
+                    <button onclick="copyContact('tiktok')" class="p-2 rounded-xl bg-white hover:bg-pastel-light text-pastel-deep border border-pastel-light transition text-xs" title="คัดลอกชื่อ TikTok">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+
+                <div class="w-full sm:w-auto flex items-center justify-between sm:justify-center gap-3 px-4 py-2.5 rounded-2xl bg-pastel-bg border border-pastel-main/70 shadow-sm">
+                    <a id="footer-line-link" href="https://line.me/ti/p/~maewcosplay" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 text-pastel-text hover:text-emerald-600 transition">
+                        <span class="w-8 h-8 rounded-xl bg-[#06C755] text-white flex items-center justify-center text-base shadow-sm">
+                            <i class="fa-brands fa-line"></i>
+                        </span>
+                        <div class="text-left">
+                            <span class="block text-[10px] text-pastel-muted leading-none">LINE ID (คลิกเพื่อแอดไลน์)</span>
+                            <span id="footer-line-text" class="text-xs sm:text-sm font-bold">maewcosplay</span>
+                        </div>
+                    </a>
+                    <button onclick="copyContact('line')" class="p-2 rounded-xl bg-white hover:bg-pastel-light text-pastel-deep border border-pastel-light transition text-xs" title="คัดลอกไอดีไลน์">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-[11px] text-pastel-muted/85">
+                © <span id="current-year">2026</span> <span id="footer-copyright-name">Maew Cosplay</span> • Japanese Anime × Kawaii Cosplay Rental
+            </p>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: PRODUCT DETAIL MODAL -->
+    <div id="product-detail-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/55 backdrop-blur-sm transition-opacity">
+        <div class="relative w-full max-w-2xl bg-white rounded-3xl border-2 border-pastel-main shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-3.5 bg-pastel-light/70 border-b border-pastel-light flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span id="detail-category-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-white text-pastel-deep border border-pastel-main">
+                        ชุดพร้อมคอส
+                    </span>
+                    <span id="detail-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+                        พร้อมเช่า
+                    </span>
+                </div>
+                <button onclick="closeModal('product-detail-modal')" class="w-8 h-8 rounded-full bg-white hover:bg-rose-50 text-pastel-text hover:text-rose-500 flex items-center justify-center border border-pastel-light transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto flex-grow">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+                    <div class="sm:col-span-6 space-y-2.5">
+                        <div class="relative rounded-2xl overflow-hidden bg-pastel-bg border-2 border-pastel-light aspect-[3/4] shadow-sm">
+                            <img id="detail-image" src="" alt="รูปชุดคอสเพลย์"
+                                 onerror="this.src='https://placehold.co/600x800/E0F4FF/334B5E?text=Maew+Cosplay'"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div id="detail-gallery-thumbs" class="hidden flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+                    </div>
+
+                    <div class="sm:col-span-6 flex flex-col justify-between h-full">
+                        <div>
+                            <h3 id="detail-title" class="font-kawaii font-bold text-xl sm:text-2xl text-pastel-text mb-2 leading-snug">
+                                ชื่อชุดคอสเพลย์
+                            </h3>
+
+                            <div class="flex flex-wrap items-center gap-2 mb-4">
+                                <div class="inline-flex items-baseline gap-1.5 px-3.5 py-1.5 rounded-2xl bg-pastel-yellow border border-amber-200/80">
+                                    <span class="text-xs text-amber-800 font-medium">ราคาเช่า:</span>
+                                    <span id="detail-price" class="text-base sm:text-lg font-bold text-pastel-text">350 บาท</span>
+                                </div>
+                                <div id="detail-deposit-pill" class="hidden items-baseline gap-1.5 px-3 py-1.5 rounded-2xl bg-pink-50 border border-pink-200">
+                                    <span class="text-xs text-pink-700 font-medium">มัดจำ:</span>
+                                    <span id="detail-deposit" class="text-xs sm:text-sm font-bold text-pink-700">300 บาท</span>
+                                </div>
+                                <div id="detail-size-pill" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-2xl bg-pastel-light text-pastel-deep text-xs font-bold border border-pastel-main">
+                                    <i class="fa-solid fa-ruler-combined"></i>
+                                    <span id="detail-size">ไซส์ M</span>
+                                </div>
+                            </div>
+
+                            <div id="detail-variants-box" class="hidden mb-4 space-y-1.5">
+                                <p class="text-[11px] font-bold text-pastel-deep">เลือกแพ็คเกจเช่า:</p>
+                                <div id="detail-variants-list" class="flex flex-wrap gap-1.5"></div>
+                            </div>
+
+                            <div class="bg-pastel-bg/90 rounded-2xl p-3.5 border border-pastel-light mb-4">
+                                <h4 class="text-xs font-bold text-pastel-deep uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-sparkles"></i> รายละเอียดชุด &amp; สิ่งที่ได้รับ
+                                </h4>
+                                <p id="detail-description" class="text-xs sm:text-sm text-pastel-text whitespace-pre-line leading-relaxed"></p>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-pastel-light space-y-2">
+                            <p class="text-[11px] text-pastel-muted text-center flex items-center justify-center gap-1">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-pastel-deep"></i>
+                                <span>คัดลอกชื่อชุดให้อัตโนมัติ พร้อมเด้งไปยังแชท LINE ของร้านทันที</span>
+                            </p>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="addSelectedToCart()" class="flex-1 py-2.5 px-3 rounded-2xl bg-pastel-light hover:bg-pastel-main text-pastel-deep font-bold text-xs sm:text-sm border border-pastel-main transition flex items-center justify-center gap-1.5">
+                                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                    <span>เพิ่มลงรายการ</span>
+                                </button>
+                                <button type="button" onclick="shareProductLink()" class="py-2.5 px-3.5 rounded-2xl bg-white hover:bg-pastel-bg text-pastel-text font-bold text-xs sm:text-sm border border-pastel-main transition flex items-center justify-center gap-1.5" title="คัดลอกลิงก์ชุดนี้">
+                                    <i data-lucide="share-2" class="w-4 h-4 text-pastel-deep"></i>
+                                </button>
+                            </div>
+                            <button id="detail-promptpay-btn" type="button" onclick="openPromptPayBooking()" class="hidden w-full py-3 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                                <i data-lucide="qr-code" class="w-4 h-4"></i>
+                                <span>จองคิว &amp; โอนมัดจำ (PromptPay QR)</span>
+                            </button>
+                            <button id="detail-line-btn" onclick="contactViaLine()" class="w-full py-3.5 px-4 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-200 transition flex items-center justify-center gap-2.5">
+                                <i class="fa-brands fa-line text-xl"></i>
+                                <span>สนใจติดต่อ / สั่งเช่าผ่าน LINE</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: RENTAL RULES MODAL -->
+    <div id="rental-rules-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+        <div class="relative w-full max-w-lg bg-white rounded-3xl border-2 border-pastel-main shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-5 py-4 bg-pastel-light/70 border-b border-pastel-light flex items-center justify-between">
+                <h3 class="font-kawaii font-bold text-lg text-pastel-text flex items-center gap-2">
+                    <i data-lucide="book-open" class="w-5 h-5 text-pastel-deep"></i> กติกาและขั้นตอนการเช่าชุด
+                </h3>
+                <button onclick="closeModal('rental-rules-modal')" class="w-8 h-8 rounded-full bg-white hover:bg-rose-50 text-pastel-text hover:text-rose-500 flex items-center justify-center border border-pastel-light transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <div class="bg-pastel-bg rounded-2xl p-4 border border-pastel-light">
+                    <p id="rental-rules-content" class="text-xs sm:text-sm text-pastel-text whitespace-pre-line leading-relaxed"></p>
+                </div>
+                <button onclick="closeModal('rental-rules-modal')" class="w-full py-2.5 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white font-bold text-sm transition flex items-center justify-center gap-1.5">
+                    <span>เข้าใจแล้ว</span>
+                    <i data-lucide="paw-print" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING INQUIRY CART BUTTON -->
+    <button id="floating-cart-btn" onclick="openCartModal()" class="hidden fixed bottom-5 right-5 z-30 px-4 py-3 rounded-full bg-pastel-dark hover:bg-pastel-deep text-white font-bold text-xs sm:text-sm shadow-kawaii transition-all flex items-center gap-2 active:scale-95">
+        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+        <span>รายการที่เลือก</span>
+        <span id="floating-cart-count" class="px-2 py-0.5 rounded-full bg-white text-pastel-deep text-xs font-extrabold">0</span>
+    </button>
+
+    <!-- MODAL 3: INQUIRY CART MODAL -->
+    <div id="inquiry-cart-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+        <div class="relative w-full max-w-lg bg-white rounded-3xl border-2 border-pastel-main shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-5 py-4 bg-pastel-light/70 border-b border-pastel-light flex items-center justify-between">
+                <h3 class="font-kawaii font-bold text-lg text-pastel-text flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-pastel-deep"></i> รายการชุดที่สนใจเช่า
+                </h3>
+                <button onclick="closeModal('inquiry-cart-modal')" class="w-8 h-8 rounded-full bg-white hover:bg-rose-50 text-pastel-text hover:text-rose-500 flex items-center justify-center border border-pastel-light transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="cart-items-list" class="p-4 sm:p-5 overflow-y-auto flex-grow divide-y divide-pastel-light"></div>
+            <div class="p-4 sm:p-5 bg-pastel-bg border-t border-pastel-light space-y-3">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-pastel-text">
+                    <span>ยอดค่าเช่าโดยประมาณ (<span id="cart-summary-count">0</span> รายการ)</span>
+                    <span id="cart-summary-total" class="text-pastel-deep text-base">0 บาท</span>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="clearCart()" class="px-4 py-3 rounded-2xl bg-white hover:bg-rose-50 text-rose-500 border border-rose-200 font-bold text-xs transition">
+                        ล้างทั้งหมด
+                    </button>
+                    <button type="button" onclick="sendCartViaLine()" class="flex-grow py-3 px-4 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-line text-lg"></i>
+                        <span>ส่งสรุปทั้งหมดทาง LINE</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: PROMPTPAY QR & SLIP BOOKING REQUEST -->
+    <div id="promptpay-booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm">
+        <div class="relative w-full max-w-md bg-white rounded-3xl border-2 border-pastel-main shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-5 py-3.5 bg-pastel-light/70 border-b border-pastel-light flex items-center justify-between">
+                <h3 class="font-kawaii font-bold text-lg text-pastel-text flex items-center gap-2">
+                    <i data-lucide="qr-code" class="w-5 h-5 text-pastel-deep"></i> จองคิว &amp; โอนมัดจำ PromptPay
+                </h3>
+                <button onclick="closeModal('promptpay-booking-modal')" class="w-8 h-8 rounded-full bg-white hover:bg-rose-50 text-pastel-text hover:text-rose-500 flex items-center justify-center border border-pastel-light transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="promptpay-booking-form" onsubmit="submitBookingRequest(event)" class="p-5 overflow-y-auto space-y-3.5 text-xs">
+                <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-center space-y-2">
+                    <p class="font-bold text-pastel-text truncate" id="pp-product-label">ชื่อชุด</p>
+                    <img id="pp-qr-img" src="" alt="PromptPay QR" class="w-40 h-40 mx-auto rounded-xl border border-sky-200 bg-white p-1.5">
+                    <p class="text-[11px] text-sky-800 font-semibold">ยอดโอนมัดจำ/จอง: <span id="pp-amount-label" class="text-sm font-bold">0 บาท</span></p>
+                    <p class="text-[10px] text-pastel-muted">พร้อมเพย์: <span id="pp-id-label">-</span></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-pastel-text mb-1">ชื่อเล่น / ชื่อผู้เช่า *</label>
+                        <input type="text" id="req-customer" required class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-pastel-text mb-1">LINE ID / เบอร์โทร *</label>
+                        <input type="text" id="req-contact" required class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-bold text-pastel-text mb-1">วันรับชุด / วันใช้งาน *</label>
+                        <input type="date" id="req-start" required class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-pastel-text mb-1">วันคืนชุด *</label>
+                        <input type="date" id="req-end" required class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-pastel-text mb-1">แนบรูปสลิปการโอน *</label>
+                    <div class="flex items-center gap-3">
+                        <img id="req-slip-preview" src="https://placehold.co/120x150/E0F4FF/334B5E?text=Slip" alt="สลิป" class="w-14 h-16 rounded-xl object-cover border border-pastel-main bg-pastel-bg shrink-0">
+                        <label class="cursor-pointer px-3 py-2 rounded-xl bg-pastel-light hover:bg-pastel-main text-pastel-deep font-bold border border-pastel-main transition">
+                            เลือกรูปสลิป...
+                            <input type="file" id="req-slip-file" accept="image/*" required onchange="handleSlipUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                    <input type="hidden" id="req-slip-data">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-pastel-text mb-1">หมายเหตุเพิ่มเติม</label>
+                    <input type="text" id="req-note" placeholder="เช่น ส่ง Flash / นัดรับ" class="w-full px-3 py-2 rounded-xl bg-pastel-bg border border-pastel-main text-xs focus:outline-none">
+                </div>
+
+                <button type="submit" id="req-submit-btn" class="w-full py-3 rounded-2xl bg-pastel-dark hover:bg-pastel-deep text-white font-bold text-sm shadow-md transition">
+                    ส่งหลักฐานการจองคิว
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APPLICATION LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const S = window.MaewShared;
+
+        const appState = {
+            activeCategory: 'ทั้งหมด',
+            products: [],
+            availability: [],
+            settings: { ...S.DEFAULT_SETTINGS },
+            selectedProduct: null,
+            selectedVariant: null,
+            cart: [],
+            initialUrlChecked: false,
+            user: null
+        };
+
+        let db = null;
+        let auth = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'maew-cosplay-public';
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (window.lucide) window.lucide.createIcons();
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            renderCategoryTabs();
+            applySettingsToUI();
+
+            try {
+                const rawConfig = typeof __firebase_config !== 'undefined'
+                    ? __firebase_config
+                    : (window.MAEW_FIREBASE_CONFIG ? JSON.stringify(window.MAEW_FIREBASE_CONFIG) : null);
+
+                if (rawConfig) {
+                    const firebaseConfig = JSON.parse(rawConfig);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    appState.user = auth.currentUser;
+                    updateDbBadge(true, 'ออนไลน์ (Cloud Sync)');
+                    subscribeToCloudData();
+                } else {
+                    loadFromLocalStorage();
+                }
+            } catch (error) {
+                console.error('Database connection error:', error);
+                loadFromLocalStorage();
+            }
+        });
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === S.STORAGE_KEYS.PRODUCTS || e.key === S.STORAGE_KEYS.SETTINGS || e.key === S.STORAGE_KEYS.AVAILABILITY) {
+                loadFromLocalStorage();
+            }
+        });
+
+        function updateDbBadge(connected, label) {
+            const badge = document.getElementById('db-status-badge');
+            const dot = document.getElementById('db-status-dot');
+            dot.className = connected ? 'w-2.5 h-2.5 rounded-full bg-emerald-400' : 'w-2.5 h-2.5 rounded-full bg-sky-400';
+            if (badge) badge.title = label;
+        }
+
+        function loadFromLocalStorage() {
+            appState.products = S.getLocalProducts().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            appState.availability = S.getLocalAvailability();
+            appState.settings = S.getLocalSettings();
+            updateDbBadge(false, 'พร้อมใช้งาน (Local Sync)');
+            finishInitialLoad();
+        }
+
+        function finishInitialLoad() {
+            document.getElementById('loading-grid').classList.add('hidden');
+            document.getElementById('product-grid').classList.remove('hidden');
+            applySettingsToUI();
+            renderProducts();
+            if (!appState.initialUrlChecked) {
+                appState.initialUrlChecked = true;
+                const urlId = new URLSearchParams(window.location.search).get('id');
+                if (urlId) openProductDetail(urlId);
+            }
+        }
+
+        function subscribeToCloudData() {
+            if (!db || !appState.user) return;
+
+            const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'store_settings', 'config');
+            onSnapshot(settingsDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    appState.settings = { ...S.DEFAULT_SETTINGS, ...docSnap.data() };
+                    applySettingsToUI();
+                }
+            });
+
+            const productsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'products');
+            onSnapshot(productsColRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((docItem) => items.push({ id: docItem.id, ...docItem.data() }));
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                appState.products = items;
+                finishInitialLoad();
+            }, () => {
+                loadFromLocalStorage();
+            });
+
+            const availColRef = collection(db, 'artifacts', appId, 'public', 'data', 'availability');
+            onSnapshot(availColRef, (snapshot) => {
+                const slots = [];
+                snapshot.forEach((docItem) => slots.push({ id: docItem.id, ...docItem.data() }));
+                appState.availability = slots;
+                renderProducts();
+            });
+        }
+
+        function applySettingsToUI() {
+            const { storeName, tagline, welcomeTitle, tiktok, tiktokUrl, lineId, rentalRules } = appState.settings;
+            document.getElementById('header-store-name').textContent = storeName;
+            document.getElementById('header-store-tagline').textContent = tagline;
+            document.getElementById('footer-store-name').textContent = storeName;
+            document.getElementById('footer-copyright-name').textContent = storeName;
+            document.getElementById('rental-rules-content').textContent = rentalRules || S.DEFAULT_SETTINGS.rentalRules;
+
+            const bannerTitleEl = document.getElementById('welcome-banner-title');
+            if (bannerTitleEl) {
+                bannerTitleEl.innerHTML = `<span>${S.escapeHtml(welcomeTitle || `ยินดีต้อนรับสู่คลังชุดคอสเพลย์ ${storeName}`)}</span> <i data-lucide="heart" class="w-4 h-4 text-pastel-accent fill-pastel-accent/40"></i>`;
+                if (window.lucide) window.lucide.createIcons();
+            }
+
+            const cleanTiktok = tiktok.startsWith('@') ? tiktok : `@${tiktok}`;
+            document.getElementById('footer-tiktok-text').textContent = cleanTiktok;
+            document.getElementById('footer-tiktok-link').href = tiktokUrl && tiktokUrl.startsWith('http')
+                ? tiktokUrl
+                : `https://www.tiktok.com/${cleanTiktok}`;
+
+            const cleanLine = lineId.replace(/^@/, '').trim();
+            document.getElementById('footer-line-text').textContent = lineId;
+            document.getElementById('footer-line-link').href = `https://line.me/ti/p/~${encodeURIComponent(cleanLine)}`;
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = S.CATEGORIES.map(cat => {
+                const isActive = appState.activeCategory === cat.id;
+                return `
+                    <button onclick="selectCategory('${cat.id}')"
+                        class="shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 border-2 ${
+                            isActive
+                            ? 'bg-pastel-dark text-white border-pastel-dark shadow-md shadow-sky-200/70 scale-[1.02]'
+                            : 'bg-white/95 hover:bg-pastel-light/80 text-pastel-text border-pastel-light'
+                        }">
+                        <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                        <span>${cat.label}</span>
+                    </button>
+                `;
+            }).join('');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        window.selectCategory = function (categoryId) {
+            appState.activeCategory = categoryId;
+            document.getElementById('current-category-title').innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-pastel-dark"></i> ${S.escapeHtml(categoryId)}`;
+            renderCategoryTabs();
+            renderProducts();
+        };
+
+        window.resetFilter = function (e) {
+            if (e) e.preventDefault();
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-available-only').checked = false;
+            document.getElementById('filter-size-select').value = 'ทั้งหมด';
+            document.getElementById('sort-select').value = 'newest';
+            selectCategory('ทั้งหมด');
+        };
+
+        window.renderProducts = function () {
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('product-count-label');
+            const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+            const availableOnly = document.getElementById('filter-available-only').checked;
+            const sizeFilter = document.getElementById('filter-size-select').value;
+            const sortBy = document.getElementById('sort-select').value;
+
+            let filtered = appState.products.filter(item => {
+                const matchCat = appState.activeCategory === 'ทั้งหมด' || item.category === appState.activeCategory;
+                const matchAvail = !availableOnly || item.status === 'พร้อมเช่า';
+                const itemSize = (item.size || '').toUpperCase();
+                const matchSize = sizeFilter === 'ทั้งหมด' ||
+                    (sizeFilter === 'ฟรีไซส์'
+                        ? (itemSize.includes('ฟรี') || itemSize.includes('FREE'))
+                        : new RegExp(`(^|[^A-Z])${sizeFilter}([^A-Z]|$)`).test(itemSize));
+                const matchSearch = !searchQuery ||
+                    item.name.toLowerCase().includes(searchQuery) ||
+                    (item.size && item.size.toLowerCase().includes(searchQuery)) ||
+                    (item.description && item.description.toLowerCase().includes(searchQuery)) ||
+                    item.category.toLowerCase().includes(searchQuery);
+                return matchCat && matchAvail && matchSize && matchSearch;
+            });
+
+            if (sortBy === 'price-asc') {
+                filtered = [...filtered].sort((a, b) => S.parsePriceNumber(a.price) - S.parsePriceNumber(b.price));
+            } else if (sortBy === 'price-desc') {
+                filtered = [...filtered].sort((a, b) => S.parsePriceNumber(b.price) - S.parsePriceNumber(a.price));
+            } else {
+                filtered = [...filtered].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            }
+
+            countLabel.textContent = `${filtered.length} รายการ`;
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            grid.innerHTML = filtered.map(item => {
+                const statusBadgeColor = item.status === 'พร้อมเช่า'
+                    ? 'bg-emerald-500/95 text-white'
+                    : item.status === 'ติดเช่า'
+                        ? 'bg-rose-400/95 text-white'
+                        : 'bg-amber-400/95 text-slate-900';
+
+                const imgs = S.getProductImages(item);
+
+                return `
+                    <article onclick="openProductDetail('${S.escapeHtml(item.id)}')" class="cat-card-wrapper group cursor-pointer flex flex-col">
+                        <div class="relative z-10 bg-white rounded-3xl p-2 sm:p-2.5 border-2 border-pastel-light group-hover:border-pastel-dark/70 shadow-card group-hover:shadow-kawaii transition-all duration-300 flex flex-col h-full">
+                            <div class="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-pastel-bg mb-2.5">
+                                <img src="${S.escapeHtml(imgs[0])}"
+                                     alt="${S.escapeHtml(item.name)}"
+                                     loading="lazy"
+                                     onerror="this.src='https://placehold.co/600x800/E0F4FF/334B5E?text=Maew+Cosplay'"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold shadow-sm backdrop-blur-sm ${statusBadgeColor}">
+                                    ${S.escapeHtml(item.status || 'พร้อมเช่า')}
+                                </span>
+
+                                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/65 via-slate-900/20 to-transparent p-2.5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <span class="text-white text-[11px] font-semibold bg-white/25 backdrop-blur-md px-3 py-1 rounded-full border border-white/40 inline-flex items-center gap-1">
+                                        <span>แตะเพื่อดูรายละเอียด</span>
+                                        <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="px-1 pb-1 flex flex-col flex-grow justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between gap-1 mb-1">
+                                        <span class="inline-block text-[10px] font-semibold text-pastel-deep bg-pastel-light/80 px-2 py-0.5 rounded-lg">
+                                            ${S.escapeHtml(item.category)}
+                                        </span>
+                                        ${item.size ? `<span class="text-[10px] font-medium text-pastel-muted truncate">${S.escapeHtml(item.size)}</span>` : ''}
+                                    </div>
+                                    <h4 class="font-kawaii font-bold text-xs sm:text-sm text-pastel-text line-clamp-2 leading-snug mb-1.5 group-hover:text-pastel-deep transition-colors">
+                                        ${S.escapeHtml(item.name)}
+                                    </h4>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-1.5 border-t border-pastel-light/80 mt-1">
+                                    <span class="font-bold text-xs sm:text-sm text-pastel-deep">
+                                        ${S.escapeHtml(item.price)}
+                                    </span>
+                                    <span class="w-6 h-6 rounded-full bg-pastel-light group-hover:bg-pastel-dark text-pastel-deep group-hover:text-white flex items-center justify-center transition-colors">
+                                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.openProductDetail = function (productId) {
+            const product = appState.products.find(p => p.id === productId);
+            if (!product) return;
+
+            appState.selectedProduct = product;
+            appState.selectedVariant = null;
+            const images = S.getProductImages(product);
+            document.getElementById('detail-image').src = images[0];
+
+            const thumbsEl = document.getElementById('detail-gallery-thumbs');
+            if (images.length > 1) {
+                thumbsEl.classList.remove('hidden');
+                thumbsEl.innerHTML = images.map((imgUrl, idx) => `
+                    <button type="button" onclick="selectDetailImage('${S.escapeHtml(imgUrl)}', this)"
+                        class="detail-thumb shrink-0 w-14 h-16 rounded-xl overflow-hidden border-2 transition ${idx === 0 ? 'border-pastel-dark ring-2 ring-pastel-main' : 'border-pastel-light opacity-75 hover:opacity-100'}">
+                        <img src="${S.escapeHtml(imgUrl)}" alt="" onerror="this.src='https://placehold.co/100x130/E0F4FF/334B5E?text=Cos'" class="w-full h-full object-cover">
+                    </button>
+                `).join('');
+            } else {
+                thumbsEl.classList.add('hidden');
+                thumbsEl.innerHTML = '';
+            }
+
+            document.getElementById('detail-title').textContent = product.name;
+            document.getElementById('detail-category-badge').textContent = product.category;
+            document.getElementById('detail-price').textContent = product.price;
+            document.getElementById('detail-description').textContent = product.description || 'สอบถามรายละเอียดเพิ่มเติมได้ทางแชท LINE ค่ะ';
+
+            const depositPill = document.getElementById('detail-deposit-pill');
+            if (product.deposit) {
+                depositPill.classList.remove('hidden');
+                depositPill.classList.add('inline-flex');
+                document.getElementById('detail-deposit').textContent = product.deposit;
+            } else {
+                depositPill.classList.add('hidden');
+                depositPill.classList.remove('inline-flex');
+            }
+
+            const sizePill = document.getElementById('detail-size-pill');
+            if (product.size) {
+                sizePill.classList.remove('hidden');
+                sizePill.classList.add('inline-flex');
+                document.getElementById('detail-size').textContent = product.size;
+            } else {
+                sizePill.classList.add('hidden');
+                sizePill.classList.remove('inline-flex');
+            }
+
+            const statusBadge = document.getElementById('detail-status-badge');
+            statusBadge.textContent = product.status || 'พร้อมเช่า';
+            statusBadge.className = `px-3 py-1 rounded-full text-xs font-semibold ${
+                product.status === 'พร้อมเช่า'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : product.status === 'ติดเช่า'
+                        ? 'bg-rose-100 text-rose-700'
+                        : 'bg-amber-100 text-amber-800'
+            }`;
+
+            // Variants / Packages
+            const variantsBox = document.getElementById('detail-variants-box');
+            const variantsList = document.getElementById('detail-variants-list');
+            const variants = Array.isArray(product.variants) ? product.variants : [];
+            if (variants.length > 0) {
+                variantsBox.classList.remove('hidden');
+                variantsList.innerHTML = variants.map((v, idx) => `
+                    <button type="button" onclick="selectDetailVariant(${idx}, this)"
+                        class="detail-var-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition ${idx === 0 ? 'bg-pastel-dark text-white border-pastel-dark' : 'bg-white text-pastel-text border-pastel-main hover:bg-pastel-light'}">
+                        ${S.escapeHtml(v.label)} (${S.escapeHtml(v.price)})
+                    </button>
+                `).join('');
+                selectDetailVariant(0, variantsList.querySelector('.detail-var-btn'));
+            } else {
+                variantsBox.classList.add('hidden');
+                variantsList.innerHTML = '';
+            }
+
+            // Show PromptPay booking button if PromptPay ID is configured
+            const ppBtn = document.getElementById('detail-promptpay-btn');
+            if (ppBtn) {
+                ppBtn.classList.toggle('hidden', !appState.settings.promptpayId);
+            }
+
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('id', productId);
+                window.history.replaceState(null, '', url.toString());
+            } catch (e) {}
+
+            openModal('product-detail-modal');
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.selectDetailImage = function (url, btnEl) {
+            document.getElementById('detail-image').src = url;
+            document.querySelectorAll('.detail-thumb').forEach(el => {
+                el.classList.remove('border-pastel-dark', 'ring-2', 'ring-pastel-main');
+                el.classList.add('border-pastel-light', 'opacity-75');
+            });
+            if (btnEl) {
+                btnEl.classList.add('border-pastel-dark', 'ring-2', 'ring-pastel-main');
+                btnEl.classList.remove('border-pastel-light', 'opacity-75');
+            }
+        };
+
+        window.selectDetailVariant = function (idx, btnEl) {
+            const product = appState.selectedProduct;
+            if (!product || !Array.isArray(product.variants) || !product.variants[idx]) return;
+            const v = product.variants[idx];
+            appState.selectedVariant = v;
+            document.getElementById('detail-price').textContent = v.price;
+            const depositPill = document.getElementById('detail-deposit-pill');
+            if (v.deposit) {
+                depositPill.classList.remove('hidden');
+                depositPill.classList.add('inline-flex');
+                document.getElementById('detail-deposit').textContent = v.deposit;
+            }
+            document.querySelectorAll('.detail-var-btn').forEach(el => {
+                el.className = 'detail-var-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white text-pastel-text border-pastel-main hover:bg-pastel-light';
+            });
+            if (btnEl) {
+                btnEl.className = 'detail-var-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-pastel-dark text-white border-pastel-dark';
+            }
+        };
+
+        window.openPromptPayBooking = function () {
+            const product = appState.selectedProduct;
+            const ppId = appState.settings.promptpayId;
+            if (!product || !ppId) return;
+
+            const activePriceStr = appState.selectedVariant ? appState.selectedVariant.price : product.price;
+            const activeDepositStr = appState.selectedVariant ? appState.selectedVariant.deposit : product.deposit;
+            const amount = S.parsePriceNumber(activeDepositStr) || S.parsePriceNumber(activePriceStr) || 0;
+            const payload = S.generatePromptPayPayload(ppId, amount);
+
+            document.getElementById('promptpay-booking-form').reset();
+            document.getElementById('req-slip-data').value = '';
+            document.getElementById('req-slip-preview').src = 'https://placehold.co/120x150/E0F4FF/334B5E?text=Slip';
+            document.getElementById('pp-product-label').textContent = appState.selectedVariant
+                ? `${product.name} (${appState.selectedVariant.label})`
+                : product.name;
+            document.getElementById('pp-amount-label').textContent = `${amount.toLocaleString()} บาท`;
+            document.getElementById('pp-id-label').textContent = ppId;
+            document.getElementById('pp-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(payload)}`;
+            openModal('promptpay-booking-modal');
+            if (window.lucide) window.lucide.createIcons();
+        };
+
+        window.handleSlipUpload = function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 750;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxDim) { h *= maxDim / w; w = maxDim; }
+                    else if (h >= w && h > maxDim) { w *= maxDim / h; h = maxDim; }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('req-slip-data').value = dataUrl;
+                    document.getElementById('req-slip-preview').src = dataUrl;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.submitBookingRequest = async function (e) {
+            e.preventDefault();
+            const product = appState.selectedProduct;
+            const slipData = document.getElementById('req-slip-data').value;
+            if (!product || !slipData) {
+                S.showToast('กรุณาแนบรูปสลิปการโอน', 'error');
+                return;
+            }
+            const btn = document.getElementById('req-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'กำลังส่งข้อมูล...';
+
+            const activePriceStr = appState.selectedVariant ? appState.selectedVariant.price : product.price;
+            const activeDepositStr = appState.selectedVariant ? appState.selectedVariant.deposit : product.deposit;
+            const amount = S.parsePriceNumber(activeDepositStr) || S.parsePriceNumber(activePriceStr) || 0;
+            const id = `req-${Date.now()}`;
+
+            const reqData = {
+                id,
+                productId: product.id,
+                productName: product.name,
+                variantLabel: appState.selectedVariant ? appState.selectedVariant.label : '',
+                customerName: document.getElementById('req-customer').value.trim(),
+                contact: document.getElementById('req-contact').value.trim(),
+                startDate: document.getElementById('req-start').value,
+                endDate: document.getElementById('req-end').value,
+                amount,
+                slipImage: slipData,
+                note: document.getElementById('req-note').value.trim(),
+                status: 'รออนุมัติ',
+                createdAt: Date.now()
+            };
+
+            try {
+                if (db && appState.user) {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'booking_requests', id), reqData);
+                } else {
+                    const list = S.getLocalList(S.STORAGE_KEYS.BOOKING_REQUESTS);
+                    list.unshift(reqData);
+                    S.saveLocalList(S.STORAGE_KEYS.BOOKING_REQUESTS, list);
+                }
+                closeModal('promptpay-booking-modal');
+                S.showToast('ส่งหลักฐานการจองเรียบร้อยแล้ว! รอแอดมินตรวจสอบคิวสักครู่ค่ะ', 'success');
+            } catch (err) {
+                console.error(err);
+                S.showToast('ไม่สามารถส่งคำขอจองได้ กรุณาทัก LINE ร้านโดยตรง', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'ส่งหลักฐานการจองคิว';
+            }
+        };
+
+        window.contactViaLine = async function () {
+            const product = appState.selectedProduct;
+            const rawLineId = appState.settings.lineId || 'maewcosplay';
+            const cleanLineId = rawLineId.replace(/^@/, '').trim();
+
+            if (product) {
+                const pkg = appState.selectedVariant ? ` [${appState.selectedVariant.label}]` : '';
+                const priceTxt = appState.selectedVariant ? appState.selectedVariant.price : product.price;
+                const depTxt = appState.selectedVariant ? appState.selectedVariant.deposit : product.deposit;
+                const messageText = `สวัสดีค่ะ สนใจเช่าชุดจากร้าน ${appState.settings.storeName}\nรายการ: ${product.name}${pkg} (${product.category})\nไซส์: ${product.size || '-'}\nราคา: ${priceTxt}${depTxt ? `\nมัดจำ: ${depTxt}` : ''}`;
+                await S.copyToClipboard(messageText);
+                S.showToast('คัดลอกชื่อชุดให้แล้ว! กำลังเปิดแชท LINE...', 'success');
+            }
+
+            const lineUrl = `https://line.me/ti/p/~${encodeURIComponent(cleanLineId)}`;
+            setTimeout(() => {
+                window.open(lineUrl, '_blank', 'noopener,noreferrer');
+            }, 350);
+        };
+
+        window.copyContact = async function (type) {
+            if (type === 'tiktok') {
+                await S.copyToClipboard(appState.settings.tiktok);
+                S.showToast(`คัดลอกชื่อ TikTok (${appState.settings.tiktok}) แล้ว!`, 'success');
+            } else {
+                await S.copyToClipboard(appState.settings.lineId);
+                S.showToast(`คัดลอก LINE ID (${appState.settings.lineId}) แล้ว!`, 'success');
+            }
+        };
+
+        window.shareProductLink = async function () {
+            const product = appState.selectedProduct;
+            if (!product) return;
+            const url = new URL(window.location.href);
+            url.searchParams.set('id', product.id);
+            await S.copyToClipboard(url.toString());
+            S.showToast('คัดลอกลิงก์ชุดนี้แล้ว! ส่งให้เพื่อนหรือลงโพสต์ได้เลย', 'success');
+        };
+
+        window.addSelectedToCart = function () {
+            const product = appState.selectedProduct;
+            if (!product) return;
+            if (appState.cart.some(c => c.id === product.id)) {
+                S.showToast('ชุดนี้อยู่ในรายการที่เลือกแล้วค่ะ', 'info');
+                return;
+            }
+            appState.cart.push(product);
+            updateCartBadge();
+            S.showToast(`เพิ่ม "${product.name}" ลงรายการสนใจแล้ว`, 'success');
+        };
+
+        function updateCartBadge() {
+            const btn = document.getElementById('floating-cart-btn');
+            const countEl = document.getElementById('floating-cart-count');
+            countEl.textContent = appState.cart.length;
+            if (appState.cart.length > 0) btn.classList.remove('hidden');
+            else btn.classList.add('hidden');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        window.openCartModal = function () {
+            renderCartModal();
+            openModal('inquiry-cart-modal');
+        };
+
+        function renderCartModal() {
+            const list = document.getElementById('cart-items-list');
+            const countEl = document.getElementById('cart-summary-count');
+            const totalEl = document.getElementById('cart-summary-total');
+            countEl.textContent = appState.cart.length;
+
+            if (appState.cart.length === 0) {
+                list.innerHTML = `<div class="py-10 text-center text-xs text-pastel-muted">ยังไม่มีรายการที่เลือก</div>`;
+                totalEl.textContent = '0 บาท';
+                return;
+            }
+
+            let sum = 0;
+            list.innerHTML = appState.cart.map(item => {
+                sum += S.parsePriceNumber(item.price);
+                const imgs = S.getProductImages(item);
+                return `
+                    <div class="py-3 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${S.escapeHtml(imgs[0])}" alt="" class="w-11 h-14 rounded-xl object-cover border border-pastel-light shrink-0">
+                            <div class="min-w-0">
+                                <p class="font-bold text-xs sm:text-sm text-pastel-text truncate">${S.escapeHtml(item.name)}</p>
+                                <p class="text-[11px] text-pastel-muted">${S.escapeHtml(item.size || '-')} • ${S.escapeHtml(item.price)}</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removeFromCart('${S.escapeHtml(item.id)}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white transition shrink-0" title="ลบออก">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            totalEl.textContent = `${sum.toLocaleString()} บาท`;
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        window.removeFromCart = function (productId) {
+            appState.cart = appState.cart.filter(c => c.id !== productId);
+            updateCartBadge();
+            renderCartModal();
+        };
+
+        window.clearCart = function () {
+            appState.cart = [];
+            updateCartBadge();
+            closeModal('inquiry-cart-modal');
+        };
+
+        window.sendCartViaLine = async function () {
+            if (appState.cart.length === 0) return;
+            const rawLineId = appState.settings.lineId || 'maewcosplay';
+            const cleanLineId = rawLineId.replace(/^@/, '').trim();
+            const lines = appState.cart.map((p, idx) =>
+                `${idx + 1}. ${p.name} (${p.size || '-'}) - ${p.price}${p.deposit ? ` [มัดจำ ${p.deposit}]` : ''}`
+            );
+            const messageText = `สวัสดีค่ะ สนใจเช่าชุดจากร้าน ${appState.settings.storeName}\nรายการที่สนใจ (${appState.cart.length} รายการ):\n${lines.join('\n')}`;
+            await S.copyToClipboard(messageText);
+            S.showToast('คัดลอกสรุปรายการทั้งหมดแล้ว! กำลังเปิดแชท LINE...', 'success');
+            const lineUrl = `https://line.me/ti/p/~${encodeURIComponent(cleanLineId)}`;
+            setTimeout(() => {
+                window.open(lineUrl, '_blank', 'noopener,noreferrer');
+            }, 350);
+        };
+
+        window.openModal = function (modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeModal = function (modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (modalId === 'product-detail-modal') {
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('id');
+                    window.history.replaceState(null, '', url.toString());
+                } catch (e) {}
+            }
+        };
+
+        ['product-detail-modal', 'rental-rules-modal', 'inquiry-cart-modal', 'promptpay-booking-modal'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('click', (e) => {
+                    if (e.target === el) closeModal(id);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

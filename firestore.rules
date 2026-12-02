@@ -1,0 +1,511 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// All application data is stored under:
+//   /artifacts/{appId}/public/data/...
+//
+// Collection: products
+// Document ID: {productId} (e.g., "cos-001", "cos-1700000000000")
+// Fields:
+//   - id: string (required, immutable, matches productId, 1..128 chars)
+//   - name: string (required, 1..200 chars)
+//   - category: string (required, one of ['ชุดพร้อมคอส', 'แยกวิก', 'แยกชุด', 'แยกพร็อพ', 'พร็อพเสริม'])
+//   - size: string (optional, 0..100 chars)
+//   - price: string (required, 1..100 chars)
+//   - deposit: string (optional, 0..100 chars)
+//   - status: string (required, one of ['พร้อมเช่า', 'ติดเช่า', 'กำลังซักรีด'])
+//   - image: string (required, 1..900000 chars; https/http URL or compressed data:image/* URI)
+//   - images: list (optional, max 10 items)
+//   - description: string (optional, 0..5000 chars)
+//   - checklist: string (optional, 0..2000 chars)
+//   - costPrice: number (optional, >= 0)
+//   - variants: list (optional, max 20 items; each map: {label, price, deposit} strings)
+//   - createdAt: number (required, immutable, > 0; epoch ms or seconds)
+//
+// Collection: store_settings
+// Document ID: {docId} (e.g., "config")
+// Fields:
+//   - storeName: string (required, 1..100 chars)
+//   - tagline: string (optional, 0..200 chars)
+//   - welcomeTitle: string (optional, 0..200 chars)
+//   - tiktok: string (optional, 0..100 chars)
+//   - tiktokUrl: string (optional, 0..300 chars; empty or http(s) URL)
+//   - lineId: string (optional, 0..100 chars)
+//   - promptpayId: string (optional, 0..100 chars)
+//   - lineWebhookUrl: string (optional, 0..500 chars; empty or http(s) URL)
+//   - googleSheetWebhookUrl: string (optional, 0..500 chars; empty or http(s) URL)
+//   - googleSheetAutoSync: boolean (optional)
+//   - rentalRules: string (optional, 0..5000 chars)
+//
+// Collection: bookings (PII - admin-only read & write)
+// Document ID: {bookingId}
+// Fields:
+//   - id: string (optional, immutable if set, 1..128 chars)
+//   - productId: string (optional, 1..128 chars)
+//   - productName: string (optional, 1..200 chars)
+//   - customerName: string (required, 1..150 chars)
+//   - customerContact: string (optional, 0..200 chars)
+//   - lineId: string (optional, 0..100 chars)
+//   - phone: string (optional, 0..30 chars)
+//   - startDate: string (optional, 0..50 chars)
+//   - endDate: string (optional, 0..50 chars)
+//   - status: string (required, one of ['จองแล้ว', 'รับชุดแล้ว', 'คืนแล้ว', 'ยกเลิก'])
+//   - price: string (optional, 0..100 chars)
+//   - deposit: string (optional, 0..100 chars)
+//   - rentalFee: number (optional, >= 0)
+//   - depositAmount: number (optional, >= 0)
+//   - shippingFee: number (optional, >= 0)
+//   - discount: number (optional, >= 0)
+//   - trackingOut: string (optional, 0..100 chars)
+//   - trackingIn: string (optional, 0..100 chars)
+//   - conditionNote: string (optional, 0..1000 chars)
+//   - notes: string (optional, 0..1000 chars)
+//   - contact: string (optional, 0..200 chars)
+//   - note: string (optional, 0..2000 chars)
+//   - createdAt: number (optional, immutable if set, > 0)
+//   - updatedAt: number (optional, > 0)
+//
+// Collection: booking_requests (customer PII + slip image - admin read, public create, admin write)
+// Document ID: {requestId}
+// Fields:
+//   - id: string (required, immutable, matches requestId, 1..128 chars)
+//   - productId: string (required, 1..128 chars)
+//   - productName: string (required, 1..200 chars)
+//   - variantLabel: string (optional, 0..200 chars)
+//   - customerName: string (required, 1..150 chars)
+//   - contact: string (optional, 0..200 chars)
+//   - startDate: string (optional, 0..50 chars)
+//   - endDate: string (optional, 0..50 chars)
+//   - amount: number (required, >= 0)
+//   - slipImage: string (required, data:image/* URI, <= 900000 chars)
+//   - note: string (optional, 0..1000 chars)
+//   - status: string (required, one of ['รออนุมัติ', 'อนุมัติแล้ว'])
+//   - createdAt: number (required, immutable, > 0)
+//
+// Collection: customers (PII - admin-only read & write)
+// Document ID: {customerId}
+// Fields:
+//   - id: string (required, immutable, matches customerId, 1..128 chars)
+//   - name: string (required, 1..150 chars)
+//   - contact: string (optional, 0..200 chars)
+//   - rentalCount: number (optional, >= 0)
+//   - lateCount: number (optional, >= 0)
+//   - isBlacklisted: boolean (optional)
+//   - note: string (optional, 0..1000 chars)
+//   - createdAt: number (required, immutable if set, > 0)
+//
+// Collection: expenses (admin-only read & write)
+// Document ID: {expenseId}
+// Fields:
+//   - id: string (required, immutable, matches expenseId, 1..128 chars)
+//   - title: string (required, 1..200 chars)
+//   - amount: number (required, >= 0)
+//   - date: string (optional, 0..50 chars)
+//   - createdAt: number (required, immutable if set, > 0)
+//
+// Collection: availability (Non-PII booked date ranges - public read, admin write)
+// Document ID: {slotId}
+// Fields:
+//   - id: string (required, 1..100 chars)
+//   - productId: string (required, 1..100 chars)
+//   - startDate: string (required, 1..100 chars)
+//   - endDate: string (required, 1..100 chars)
+//   - status: string (required, 1..100 chars)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated (includes anonymous users)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the user is a non-anonymous authenticated admin user
+    function isAdmin() {
+      return isAuthenticated() &&
+             request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Check if user owns the resource (for user-scoped documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate required string length
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+             request.resource.data[field].size() >= minLen &&
+             request.resource.data[field].size() <= maxLen;
+    }
+
+    // Validate optional string (if present, must be string within length)
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    // Validate optional non-negative number (if present, must be number >= 0)
+    function isValidOptionalNonNegativeNumber(field) {
+      return !(field in request.resource.data) ||
+             (request.resource.data[field] is number &&
+              request.resource.data[field] >= 0);
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+             (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate image source (http(s) URL or compressed base64 data:image/* URI)
+    function isValidImageSource(src) {
+      return src is string &&
+             src.size() > 0 &&
+             src.size() <= 900000 &&
+             (src.matches("^https://.*") ||
+              src.matches("^http://.*") ||
+              src.matches("^data:image/.*"));
+    }
+
+    // Validate list type and max size
+    function isValidList(list, maxSize) {
+      return list is list && list.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    function isValidProduct(data, productId) {
+      let allowedFields = [
+        'id', 'name', 'category', 'size', 'price', 'deposit',
+        'costPrice', 'variants', 'status', 'image', 'images',
+        'description', 'checklist', 'createdAt'
+      ];
+      let requiredFields = [
+        'id', 'name', 'category', 'price', 'status', 'image', 'createdAt'
+      ];
+      let validCategories = [
+        'ชุดพร้อมคอส', 'แยกวิก', 'แยกชุด', 'แยกพร็อพ', 'พร็อพเสริม'
+      ];
+      let validStatuses = ['พร้อมเช่า', 'ติดเช่า', 'กำลังซักรีด'];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(requiredFields) &&
+             data.id is string &&
+             data.id == productId &&
+             data.id.size() > 0 &&
+             data.id.size() <= 128 &&
+             validStringLength('name', 1, 200) &&
+             data.category is string &&
+             data.category in validCategories &&
+             isValidOptionalString('size', 0, 100) &&
+             validStringLength('price', 1, 100) &&
+             isValidOptionalString('deposit', 0, 100) &&
+             isValidOptionalNonNegativeNumber('costPrice') &&
+             (!('variants' in data) || isValidList(data.variants, 20)) &&
+             data.status is string &&
+             data.status in validStatuses &&
+             isValidImageSource(data.image) &&
+             (!('images' in data) || isValidList(data.images, 20)) &&
+             isValidOptionalString('description', 0, 5000) &&
+             isValidOptionalString('checklist', 0, 2000) &&
+             data.createdAt is number &&
+             data.createdAt > 0;
+    }
+
+    function isValidStoreSettings(data) {
+      let allowedFields = [
+        'storeName', 'tagline', 'welcomeTitle', 'tiktok',
+        'tiktokUrl', 'lineId', 'promptpayId', 'lineWebhookUrl',
+        'googleSheetWebhookUrl', 'googleSheetAutoSync',
+        'rentalRules'
+      ];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(['storeName']) &&
+             validStringLength('storeName', 1, 100) &&
+             isValidOptionalString('tagline', 0, 200) &&
+             isValidOptionalString('welcomeTitle', 0, 200) &&
+             isValidOptionalString('tiktok', 0, 100) &&
+             (!('tiktokUrl' in data) ||
+              (data.tiktokUrl is string &&
+               data.tiktokUrl.size() <= 300 &&
+               (data.tiktokUrl == '' || isValidUrl(data.tiktokUrl)))) &&
+             isValidOptionalString('lineId', 0, 100) &&
+             isValidOptionalString('promptpayId', 0, 100) &&
+             (!('lineWebhookUrl' in data) ||
+              (data.lineWebhookUrl is string &&
+               data.lineWebhookUrl.size() <= 500 &&
+               (data.lineWebhookUrl == '' || isValidUrl(data.lineWebhookUrl)))) &&
+             (!('googleSheetWebhookUrl' in data) ||
+              (data.googleSheetWebhookUrl is string &&
+               data.googleSheetWebhookUrl.size() <= 500 &&
+               (data.googleSheetWebhookUrl == '' || isValidUrl(data.googleSheetWebhookUrl)))) &&
+             (!('googleSheetAutoSync' in data) || data.googleSheetAutoSync is bool) &&
+             isValidOptionalString('rentalRules', 0, 5000);
+    }
+
+    function isValidBooking(data) {
+      let allowedFields = [
+        'id', 'productId', 'productName', 'customerName', 'customerContact',
+        'lineId', 'phone', 'startDate', 'endDate', 'status',
+        'price', 'deposit', 'rentalFee', 'depositAmount', 'shippingFee',
+        'discount', 'trackingOut', 'trackingIn', 'conditionNote',
+        'notes', 'contact', 'note', 'createdAt', 'updatedAt'
+      ];
+      let validStatuses = ['จองแล้ว', 'รับชุดแล้ว', 'คืนแล้ว', 'ยกเลิก'];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(['customerName', 'status']) &&
+             isValidOptionalString('id', 1, 128) &&
+             isValidOptionalString('productId', 1, 128) &&
+             isValidOptionalString('productName', 1, 200) &&
+             validStringLength('customerName', 1, 150) &&
+             isValidOptionalString('customerContact', 0, 200) &&
+             isValidOptionalString('lineId', 0, 100) &&
+             isValidOptionalString('phone', 0, 30) &&
+             isValidOptionalString('startDate', 0, 50) &&
+             isValidOptionalString('endDate', 0, 50) &&
+             data.status is string &&
+             data.status in validStatuses &&
+             isValidOptionalString('price', 0, 100) &&
+             isValidOptionalString('deposit', 0, 100) &&
+             isValidOptionalNonNegativeNumber('rentalFee') &&
+             isValidOptionalNonNegativeNumber('depositAmount') &&
+             isValidOptionalNonNegativeNumber('shippingFee') &&
+             isValidOptionalNonNegativeNumber('discount') &&
+             isValidOptionalString('trackingOut', 0, 100) &&
+             isValidOptionalString('trackingIn', 0, 100) &&
+             isValidOptionalString('conditionNote', 0, 1000) &&
+             isValidOptionalString('notes', 0, 1000) &&
+             isValidOptionalString('contact', 0, 200) &&
+             isValidOptionalString('note', 0, 2000) &&
+             (!('createdAt' in data) || (data.createdAt is number && data.createdAt > 0)) &&
+             (!('updatedAt' in data) || (data.updatedAt is number && data.updatedAt > 0));
+    }
+
+    function isValidAvailability(data) {
+      let allowedFields = ['id', 'productId', 'startDate', 'endDate', 'status'];
+
+      return data.keys().hasOnly(allowedFields) &&
+             data.keys().hasAll(allowedFields) &&
+             data.id is string &&
+             data.id.size() >= 1 &&
+             data.id.size() <= 100 &&
+             data.productId is string &&
+             data.productId.size() >= 1 &&
+             data.productId.size() <= 100 &&
+             data.startDate is string &&
+             data.startDate.size() >= 1 &&
+             data.startDate.size() <= 100 &&
+             data.endDate is string &&
+             data.endDate.size() >= 1 &&
+             data.endDate.size() <= 100 &&
+             data.status is string &&
+             data.status.size() >= 1 &&
+             data.status.size() <= 100;
+    }
+
+    function isValidBookingRequest(data, requestId) {
+      let allowedFields = [
+        'id', 'productId', 'productName', 'variantLabel',
+        'customerName', 'contact', 'startDate', 'endDate',
+        'amount', 'slipImage', 'note', 'status', 'createdAt'
+      ];
+      let validStatuses = ['รออนุมัติ', 'อนุมัติแล้ว'];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields([
+               'id', 'productId', 'productName', 'customerName',
+               'amount', 'slipImage', 'status', 'createdAt'
+             ]) &&
+             data.id is string &&
+             data.id == requestId &&
+             data.id.size() > 0 &&
+             data.id.size() <= 128 &&
+             validStringLength('productId', 1, 128) &&
+             validStringLength('productName', 1, 200) &&
+             isValidOptionalString('variantLabel', 0, 200) &&
+             validStringLength('customerName', 1, 150) &&
+             isValidOptionalString('contact', 0, 200) &&
+             isValidOptionalString('startDate', 0, 50) &&
+             isValidOptionalString('endDate', 0, 50) &&
+             data.amount is number &&
+             data.amount >= 0 &&
+             data.amount <= 1000000 &&
+             data.slipImage is string &&
+             data.slipImage.size() > 0 &&
+             data.slipImage.size() <= 900000 &&
+             data.slipImage.matches("^data:image/.*") &&
+             isValidOptionalString('note', 0, 1000) &&
+             data.status is string &&
+             data.status in validStatuses &&
+             data.createdAt is number &&
+             data.createdAt > 0;
+    }
+
+    function isValidCustomer(data, customerId) {
+      let allowedFields = [
+        'id', 'name', 'contact', 'rentalCount', 'lateCount',
+        'isBlacklisted', 'note', 'createdAt'
+      ];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(['id', 'name', 'createdAt']) &&
+             data.id is string &&
+             data.id == customerId &&
+             data.id.size() > 0 &&
+             data.id.size() <= 128 &&
+             validStringLength('name', 1, 150) &&
+             isValidOptionalString('contact', 0, 200) &&
+             isValidOptionalNonNegativeNumber('rentalCount') &&
+             isValidOptionalNonNegativeNumber('lateCount') &&
+             (!('isBlacklisted' in data) || data.isBlacklisted is bool) &&
+             isValidOptionalString('note', 0, 1000) &&
+             data.createdAt is number &&
+             data.createdAt > 0;
+    }
+
+    function isValidExpense(data, expenseId) {
+      let allowedFields = ['id', 'title', 'amount', 'date', 'createdAt'];
+
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(['id', 'title', 'amount', 'createdAt']) &&
+             data.id is string &&
+             data.id == expenseId &&
+             data.id.size() > 0 &&
+             data.id.size() <= 128 &&
+             validStringLength('title', 1, 200) &&
+             data.amount is number &&
+             data.amount >= 0 &&
+             data.amount <= 10000000 &&
+             isValidOptionalString('date', 0, 50) &&
+             data.createdAt is number &&
+             data.createdAt > 0;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /artifacts/{appId}/public/data {
+
+      // Public storefront catalog: anyone (unauthenticated or anonymous) can read;
+      // only authenticated non-anonymous admins can write.
+      match /products/{productId} {
+        allow read: if true;
+        allow create: if isAdmin() && isValidProduct(request.resource.data, productId);
+        allow update: if isAdmin() &&
+                         isValidProduct(request.resource.data, productId) &&
+                         areImmutableFieldsUnchanged(['id', 'createdAt']);
+        allow delete: if isAdmin();
+      }
+
+      // Public storefront settings: anyone (unauthenticated or anonymous) can read;
+      // only authenticated non-anonymous admins can write.
+      match /store_settings/{docId} {
+        allow read: if true;
+        allow create, update: if isAdmin() && isValidStoreSettings(request.resource.data);
+        allow delete: if isAdmin();
+      }
+
+      // Customer bookings contain PII (names, contacts):
+      // strictly restricted to authenticated non-anonymous admins for both read and write.
+      match /bookings/{bookingId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && isValidBooking(request.resource.data);
+        allow update: if isAdmin() &&
+                         isValidBooking(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['id', 'createdAt']);
+        allow delete: if isAdmin();
+      }
+
+      // Non-PII costume booked date ranges:
+      // public storefront visitors can read availability without seeing any customer PII;
+      // only authenticated non-anonymous admins can write.
+      match /availability/{slotId} {
+        allow read: if true;
+        allow create, update: if isAdmin() && isValidAvailability(request.resource.data);
+        allow delete: if isAdmin();
+      }
+
+      // Customer booking requests (PII + slip image):
+      // any signed-in user (including anonymous storefront visitors) may create a
+      // request with status 'รออนุมัติ'; only admins can read, update (approve), or delete.
+      match /booking_requests/{requestId} {
+        allow read: if isAdmin();
+        allow create: if isAuthenticated() &&
+                         request.resource.data.status == 'รออนุมัติ' &&
+                         isValidBookingRequest(request.resource.data, requestId);
+        allow update: if isAdmin() &&
+                         isValidBookingRequest(request.resource.data, requestId) &&
+                         areImmutableFieldsUnchanged(['id', 'createdAt']);
+        allow delete: if isAdmin();
+      }
+
+      // Customer records (PII): admin-only.
+      match /customers/{customerId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && isValidCustomer(request.resource.data, customerId);
+        allow update: if isAdmin() &&
+                         isValidCustomer(request.resource.data, customerId) &&
+                         areImmutableFieldsUnchanged(['id', 'createdAt']);
+        allow delete: if isAdmin();
+      }
+
+      // Expense records: admin-only.
+      match /expenses/{expenseId} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && isValidExpense(request.resource.data, expenseId);
+        allow update: if isAdmin() &&
+                         isValidExpense(request.resource.data, expenseId) &&
+                         areImmutableFieldsUnchanged(['id', 'createdAt']);
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Default deny all other reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
