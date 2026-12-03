@@ -940,7 +940,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, getMultiFactorResolver, TotpMultiFactorGenerator } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, deleteDoc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         const S = window.MaewShared;
@@ -986,13 +986,19 @@
                     document.getElementById('login-mode-subtitle').textContent = 'เข้าสู่ระบบด้วยอีเมลแอดมิน (Firebase Auth)';
                     document.getElementById('local-passcode-box').classList.add('hidden');
 
-                    onAuthStateChanged(auth, (user) => {
+                    onAuthStateChanged(auth, async (user) => {
                         if (user && !user.isAnonymous) {
                             adminState.user = user;
                             document.getElementById('admin-sync-label').textContent = `คลาวด์ออนไลน์ (${user.email})`;
+                            let cloudSecret = '';
+                            if (adminState.firebaseMode) cloudSecret = await fetchCloudTotpSecret();
+                            if (!S.getTotpSecret() && cloudSecret) S.setTotpSecret(cloudSecret);
                             if (!S.getTotpSecret()) {
                                 startTotpSetup();
                                 return;
+                            }
+                            if (adminState.firebaseMode && !cloudSecret) {
+                                await saveCloudTotpSecret(S.getTotpSecret());
                             }
                             if (sessionStorage.getItem(S.STORAGE_KEYS.ADMIN_SESSION) !== 'true') {
                                 adminState.pendingTotpAuth = true;
@@ -1165,7 +1171,30 @@
             if (window.lucide) window.lucide.createIcons();
         }
 
-        window.submitMfaEnroll = function (e) {
+        async function fetchCloudTotpSecret() {
+            if (!db) return '';
+            try {
+                const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'admin_config', 'totp'));
+                return snap.exists() ? String(snap.data().secret || '') : '';
+            } catch (e) {
+                console.warn('Fetch cloud TOTP secret failed:', e);
+                return '';
+            }
+        }
+
+        async function saveCloudTotpSecret(secret) {
+            if (!db || !adminState.user || !secret) return;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'admin_config', 'totp'), {
+                    secret,
+                    updatedAt: Date.now()
+                });
+            } catch (e) {
+                console.warn('Save cloud TOTP secret failed:', e);
+            }
+        }
+
+        window.submitMfaEnroll = async function (e) {
             e.preventDefault();
             const code = document.getElementById('mfa-enroll-input').value.trim();
             const errEl = document.getElementById('mfa-enroll-error');
@@ -1175,22 +1204,21 @@
 
             btn.disabled = true;
             btn.textContent = 'กำลังยืนยัน...';
-            setTimeout(() => {
-                if (S.verifyTotpCode(adminState.pendingMfaSecret, code)) {
-                    S.setTotpSecret(adminState.pendingMfaSecret);
-                    adminState.pendingMfaSecret = null;
-                    sessionStorage.setItem(S.STORAGE_KEYS.ADMIN_SESSION, 'true');
-                    document.getElementById('login-step-3').classList.add('hidden');
-                    unlockAdminWorkspace(false);
-                    if (adminState.firebaseMode && adminState.user) subscribeToCloudData();
-                    S.showToast('เปิดใช้งาน 2FA เรียบร้อยแล้ว! ครั้งต่อไปต้องกรอกรหัสจากแอป', 'success');
-                } else {
-                    errEl.textContent = 'รหัสไม่ถูกต้องหรือหมดอายุ กรุณาตรวจสอบเวลาในแอป Authenticator แล้วลองใหม่';
-                    errEl.classList.remove('hidden');
-                }
-                btn.disabled = false;
-                btn.textContent = 'ยืนยันและเปิดใช้งาน 2FA';
-            }, 300);
+            if (S.verifyTotpCode(adminState.pendingMfaSecret, code)) {
+                S.setTotpSecret(adminState.pendingMfaSecret);
+                sessionStorage.setItem(S.STORAGE_KEYS.ADMIN_SESSION, 'true');
+                await saveCloudTotpSecret(adminState.pendingMfaSecret);
+                adminState.pendingMfaSecret = null;
+                document.getElementById('login-step-3').classList.add('hidden');
+                unlockAdminWorkspace(false);
+                if (adminState.firebaseMode && adminState.user) subscribeToCloudData();
+                S.showToast('เปิดใช้งาน 2FA เรียบร้อยแล้ว! ใช้ได้ทุกเครื่อง', 'success');
+            } else {
+                errEl.textContent = 'รหัสไม่ถูกต้องหรือหมดอายุ กรุณาตรวจสอบเวลาในแอป Authenticator แล้วลองใหม่';
+                errEl.classList.remove('hidden');
+            }
+            btn.disabled = false;
+            btn.textContent = 'ยืนยันและเปิดใช้งาน 2FA';
         };
 
         window.submitAdminLogin = async function (e) {
@@ -2478,13 +2506,14 @@
             S.showToast('คัดลอก Secret Key แล้ว', 'success');
         };
 
-        window.confirmTotpSetup = function () {
+        window.confirmTotpSetup = async function () {
             const code = document.getElementById('totp-verify-input').value.trim();
             if (!S.verifyTotpCode(adminState.pendingTotpSetupSecret, code)) {
                 S.showToast('รหัส 6 หลักไม่ถูกต้อง กรุณาลองใหม่', 'error');
                 return;
             }
             S.setTotpSecret(adminState.pendingTotpSetupSecret);
+            await saveCloudTotpSecret(adminState.pendingTotpSetupSecret);
             adminState.pendingTotpSetupSecret = '';
             updateTotpSettingsUI();
             S.showToast('เปิดใช้งานยืนยันตัวตน 2 ชั้น (2FA) เรียบร้อยแล้ว!', 'success');

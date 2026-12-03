@@ -501,6 +501,12 @@ service cloud.firestore {
                          areImmutableFieldsUnchanged(['id', 'createdAt']);
         allow delete: if isAdmin();
       }
+
+      // Admin-only secrets/config (e.g. TOTP secret for cross-device 2FA).
+      // WARNING: readable by any authenticated non-anonymous user.
+      match /admin_config/{docId} {
+        allow read, write: if isAdmin();
+      }
     }
 
     // Default deny all other reads and writes
